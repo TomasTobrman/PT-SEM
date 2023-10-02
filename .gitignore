@@ -2,6 +2,8 @@
 *.class
 *.jar
 
+data/
+
 .clang-format
 
 .DS_Store
