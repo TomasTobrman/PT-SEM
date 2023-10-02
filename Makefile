@@ -1,5 +1,5 @@
 
-TARGET = PT_SEM
+MAIN_CLASS = Main
 
 DIR_SRC := src
 DIR_BIN := bin
@@ -48,7 +48,7 @@ mkdirs:
 
 .PHONY: run
 run:
-	@$(RC) $(RFLAGS) $(TARGET)
+	@$(RC) $(RFLAGS) $(MAIN_CLASS)
 
 .PHONY: doc
 doc: $(SOURCES)
