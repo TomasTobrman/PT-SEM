@@ -25,36 +25,29 @@ DFLAGS := -encoding $(ENCODING) -sourcepath $(DIR_SRC) -cp $(DIR_SRC) -d $(DIR_D
 # Remove Command
 RM := rm -rf
 
-# Mkdir Command
-MC := mkdir -p
-
 # Clean list
 CLEAN_LIST := $(DIR_BIN)/* $(DIR_DOC)/javadoc/*
 
 # default targets
-default: mkdirs all
+default: all
 
 $(OBJECTS): $(SOURCES)
-	@$(CC) $(CFLAGS) $^
+	$(CC) $(CFLAGS) $^
 
 # PHONY targets
 
 .PHONY: all
 all: $(OBJECTS)
 
-.PHONY: mkdirs
-mkdirs:
-	@$(MC) $(DIR_BIN) $(DIR_DOC)
-
 .PHONY: run
 run:
-	@$(RC) $(RFLAGS) $(MAIN_CLASS)
+	$(RC) $(RFLAGS) $(MAIN_CLASS)
 
 .PHONY: doc
 doc: $(SOURCES)
-	@$(DC) $(DFLAGS) $^
+	$(DC) $(DFLAGS) $^
 
 .PHONY: clean
 clean:
-	@$(RM) $(CLEAN_LIST)
+	$(RM) $(CLEAN_LIST)
 
