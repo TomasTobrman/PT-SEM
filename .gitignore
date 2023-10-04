@@ -1,11 +1,18 @@
-
+# Files
 *.class
 *.jar
+*.exe
 
+# IntelliJ
+.idea/
+.idea_modules/
+out/
+
+# User Files
 data/
-
 .clang-format
 
+# OS
 .DS_Store
 desktop.ini
 
