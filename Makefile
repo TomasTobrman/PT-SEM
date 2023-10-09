@@ -41,7 +41,7 @@ all: $(OBJECTS)
 
 .PHONY: run
 run:
-	$(RC) $(RFLAGS) $(MAIN_CLASS)
+	$(RC) $(RFLAGS) $(MAIN_CLASS) $(ARGS)
 
 .PHONY: doc
 doc: $(SOURCES)
