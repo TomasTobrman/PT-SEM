@@ -2,6 +2,7 @@
 *.class
 *.jar
 *.exe
+*.log
 
 # IntelliJ
 .idea/
