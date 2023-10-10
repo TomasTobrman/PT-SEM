@@ -102,6 +102,6 @@ class Main {
 			c = bf.read();
 			c = parse_character(bf, c);
 		}
-		return str;
+		return str.trim();
 	}
 }
