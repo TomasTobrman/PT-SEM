@@ -1,6 +1,6 @@
 public class Task {
-	private int _time_start;	/* t_z */
-	private int _i_customer;	/* z_p */
-	private int _n_cargo;		/* k_p */
-	private int _time_end;		/* t_p */
+	private int _timeStart; /* t_z */
+	private int _iCustomer; /* z_p */
+	private int _nCargo; /* k_p */
+	private int _timeEnd; /* t_p */
 }
