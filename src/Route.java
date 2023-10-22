@@ -1,4 +1,10 @@
 public class Route {
-	private int _iCustomer; /* i */
-	private int _iStorage; /* j */
+	private double _iCustomer; /* i */
+	private double _iStorage; /* j */
+
+	public Route (double storage, double customer){
+		
+		this._iStorage = storage;
+		this._iCustomer = customer;
+	}
 }

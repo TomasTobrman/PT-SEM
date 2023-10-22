@@ -1,4 +1,12 @@
 public class Customer {
-	private int _posx; /* x_z */
-	private int _posy; /* y_z */
+	private double _posx; /* x_z */
+	private double _posy; /* y_z */
+	private int _numberOfCustomer;
+	
+	public Customer(int numberOfCustomer, double posx, double posy){
+		
+		this._numberOfCustomer = numberOfCustomer;
+		this._posx = posx;
+		this._posy = posy;
+	}
 }
