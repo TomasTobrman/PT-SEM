@@ -12,7 +12,7 @@ public class Storage {
 		this._posx = posx; 
 		this._posy = posy;
 		this._stock = stock; 
-		this.restockTime = restockTime; 
+		this._restockTime = restockTime; 
 		this._loadUnloadTime = loadUnloadTime; 
 	
 	}

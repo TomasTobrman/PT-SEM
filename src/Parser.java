@@ -8,9 +8,9 @@ import java.util.Queue;
 
 public class Parser {
 	/** Character indicating start of a comment */
-	public static final int COMMENT_START_CHAR = U+2744;
+	public static final int COMMENT_START_CHAR = 0xE29D84;
 	/** Character indicating end of a comment */
-	public static final int COMMENT_END_CHAR = U+26CF;
+	public static final int COMMENT_END_CHAR = 0xE29B8F;
 
 	private static int parseCharacter(BufferedReader bf, int start_c) throws IOException {
 		int c = start_c;

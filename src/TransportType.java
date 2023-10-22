@@ -9,12 +9,12 @@ public class TransportType {
 	private double _typeAmount; /* p_d */
 	private int _numberOfWheel;
 
-	public TransportType (int numberOfWheel; String label, double speedMin, double speedMax, double distMin, double distMax, double timeRepair, double cargoMax, double typeAmount){
+	public TransportType (int numberOfWheel, String label, double speedMin, double speedMax, double distMin, double distMax, double timeRepair, double cargoMax, double typeAmount){
 	
 		this._numberOfWheel = numberOfWheel;
 		this._label = label;
 		this._speedMin = speedMin; 
-		this._speedMaxv = speedMax; 
+		this._speedMax = speedMax; 
 		this._distMin = distMin; 
 		this._distMax = distMax; 
 		this._timeRepair = timeRepair;
