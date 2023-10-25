@@ -1,15 +1,20 @@
 public class Task {
 	private double _timeStart; /* t_z */
-	private double _iCustomer; /* z_p */
+	private int _iCustomer; /* z_p */
 	private double _nCargo; /* k_p */
 	private double _timeEnd; /* t_p */
-	private int _numberOfTask;
+	private int _id;
 
-	public Task (int numberOfTask, double timeStart, double iCustomer, double nCargo, double timeEnd){
-		this._numberOfTask = numberOfTask;
-		this._timeStart = timeStart;
-		this._iCustomer = iCustomer;
-		this._nCargo = nCargo;
-		this._timeEnd = timeEnd;
+	public Task(int id, double timeStart, int iCustomer, double nCargo, double timeEnd) {
+		_id = id;
+		_timeStart = timeStart;
+		_iCustomer = iCustomer;
+		_nCargo = nCargo;
+		_timeEnd = timeEnd;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("{ %d, %.2f, %d, %.0f, %.2f }", _id, _timeStart, _iCustomer, _nCargo, _timeEnd);
 	}
 }
