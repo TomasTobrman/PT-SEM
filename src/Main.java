@@ -1,20 +1,19 @@
+import java.util.Arrays;
 
 class Main {
-	private static double nStorage = 0; /* S */
-	private static double nCustomers = 0; /* Z */
-	private static double nRoutes = 0; /* C */
-	private static double nTypes = 0; /* D */
-	private static double nTasks = 0; /* P */
-
-	private static Route[] routes;
+	private static int nStorage = 0; /* S */
+	private static int nCustomers = 0; /* Z */
+	private static int nRoutes = 0; /* C */
+	private static int nTypes = 0; /* D */
+	private static int nTasks = 0; /* P */
 
 	private static Parser parser;
 
-	private Storage storage;
-	private Customer customer;
-	private Route route;
-	private TransportType transportType;
-	private Task task;
+	private static Storage[] storage;
+	private static Customer[] customers;
+	private static Route[] routes;
+	private static TransportType[] transportTypes;
+	private static Task[] tasks;
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -22,89 +21,68 @@ class Main {
 			System.exit(1);
 		}
 
-		if (args.length > 1) {
-			System.err.println("[ERR] Too many Arguments");
-			System.exit(1);
-		}
-
 		String filepath = args[0];
 		parser = new Parser();
 		parser.parse_file(filepath);
-		System.out.println(parser);
-
-		storageCreation();
-		customerCreation();
-		
+		// System.out.println(parser);
+		create(parser);
+		print_all();
 	}
 
-	void static storageCreation(){
-		nStorage = nextNumber();
+	static void print_all() {
+		System.out.println(Arrays.toString(storage));
+		System.out.println(Arrays.toString(customers));
+		System.out.println(Arrays.toString(routes));
+		System.out.println(Arrays.toString(transportTypes));
+		System.out.println(Arrays.toString(tasks));
+	}
 
-		for (int i=0; i<nStorage; i++){
-			int numberOfStorage = i+1; 
-			double posx = nextNumber();
-			double posy = nextNumber();
-			double stock = nextNumber();
-			double restockTime = nextNumber();
-			double loadUnloadTime = nextNumber();
-			storage = new Storage(numberOfStorage, posx, posy, stock, restockTime, loadUnloadTime);
-
+	static void create(Parser parser) {
+		nStorage = (int) parser.nextNumber();
+		storage = new Storage[nStorage];
+		for (int i = 0; i < nStorage; i++) {
+			storage[i] = new Storage(i + 1,
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber());
 		}
-		
-	}
-	void static customerCreation() {
-		nCustomers = nextNumber();
 
-		for (int i=0; i<nCustomers; i++){
-			int numberOfCustomer = i+1; 
-			double posx = nextNumber();
-			double posy = nextNumber();
-			customer = new Customer(numberOfCustomer, posx, posy);
+		nCustomers = (int) parser.nextNumber();
+		customers = new Customer[nCustomers];
+		for (int i = 0; i < nCustomers; i++) {
+			customers[i] = new Customer(i + 1, parser.nextNumber(), parser.nextNumber());
+		}
 
+		nRoutes = (int) parser.nextNumber();
+		routes = new Route[nRoutes];
+		for (int i = 0; i < nRoutes; i++) {
+			routes[i] = new Route((int) parser.nextNumber(), (int) parser.nextNumber());
+		}
+
+		nTypes = (int) parser.nextNumber();
+		transportTypes = new TransportType[nTypes];
+		for (int i = 0; i < nTypes; i++) {
+			transportTypes[i] = new TransportType(i + 1,
+					parser.nextLabel(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber());
+		}
+
+		nTasks = (int) parser.nextNumber();
+		tasks = new Task[nTasks];
+		for (int i = 0; i < nTasks; i++) {
+			tasks[i] = new Task(i + 1,
+					parser.nextNumber(),
+					(int) parser.nextNumber(),
+					parser.nextNumber(),
+					parser.nextNumber());
 		}
 	}
-	void static routesCreation(){
-		nRoutes = nextNumber();
-
-		for (int i=0; i<nRoutes; i++){
-			double iStorage = nextNumber();
-			double iCustomer = nextNumber();
-			route = new Route(iStorage, iCustomer);
-
-		}
-	}
-	void static transportTypeCreation(){
-		nTypes = nextNumber();
-
-		for (int i=0; i<nTypes; i++){
-			int numberOfWheel = i+1; 
-			String label = nextLabel();
-			double speedMin = nextNumber(); 
-			double speedMax = nextNumber(); 
-			double distMin = nextNumber(); 
-			double distMax = nextNumber(); 
-	 		double timeRepair = nextNumber();
-	 		double cargoMax = nextNumber(); 
-			double typeAmount = nextNumber(); 
-			transportType = new TransportType(numberOfWheel, speedMin, speedMax, distMin, distMax, timeRepairl, cargoMax, typeAmount);
-
-
-		}
-	}
-	void static taskCreation(){
-		nTasks = nextNumber();
-
-		for (int i=0; i<nTasks; i++){
-			int numberOfTask = i+1; 
-			double timeStart = nextNumber(); 
-			double iCustomer = nextNumber(); 
-			double nCargo = nextNumber(); 
-			double timeEnd = nextNumber(); 
-			task = new Task(numberOfTask, timeStart, iCustomer, nCargo, timeEnd);
-		}
-			
-
-		
-	}
-
 }

@@ -1,10 +1,14 @@
 public class Route {
-	private double _iCustomer; /* i */
-	private double _iStorage; /* j */
+	private int _i;
+	private int _j;
 
-	public Route (double storage, double customer){
-		
-		this._iStorage = storage;
-		this._iCustomer = customer;
+	public Route(int i, int j) {
+		_i = i;
+		_j = j;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("{ %d, %d }", _i, _j);
 	}
 }
