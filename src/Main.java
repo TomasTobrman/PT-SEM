@@ -13,8 +13,6 @@ class Main {
 	public static Parser parser;
 	public static Graph graph;
 
-	public static Node[] nodes;
-	public static Route[] routes;
 	public static TransportType[] transportTypes;
 	public static Queue<Task> tasks;
 
@@ -31,8 +29,8 @@ class Main {
 	static void print_all() {
 		// System.out.println(Arrays.toString(storage));
 		// System.out.println(Arrays.toString(customers));
-		// System.out.println(graph);
-		System.out.println(Arrays.toString(routes));
+		System.out.println(graph);
+		// System.out.println(Arrays.toString(routes));
 		// System.out.println(Arrays.toString(transportTypes));
 		// System.out.println(tasks);
 	}
@@ -59,20 +57,26 @@ class Main {
 				customers[i] = new Customer(i + nStorage + 1, parser.nextNumber(), parser.nextNumber());
 			}
 
-			nodes = new Node[nStorage + nCustomers];
+			Node[] nodes = new Node[nStorage + nCustomers];
 			for (int i = 0; i < nStorage; i++)
 				nodes[i] = storage[i];
 			for (int i = 0; i < nCustomers; i++)
 				nodes[i + nStorage] = customers[i];
-		}
 
-		nRoutes = (int) parser.nextNumber();
-		routes = new Route[nRoutes];
-		// graphSize = nStorage + nCustomers;
-		// graph = new Graph(graphSize);
-		for (int i = 0; i < nRoutes; i++) {
-			routes[i] = new Route((int) parser.nextNumber(), (int) parser.nextNumber());
-			// graph.add(routes[i].get_i(), routes[i].get_j());
+			nRoutes = (int) parser.nextNumber();
+			Route[] routes = new Route[nRoutes];
+			for (int t = 0; t < nRoutes; t++) {
+				int _i = (int) parser.nextNumber();
+				int _j = (int) parser.nextNumber();
+				routes[t] = new Route(_i, _j, Math.sqrt(
+						((nodes[_i - 1].x() - nodes[_j - 1].x())
+								* (nodes[_i - 1].x() - nodes[_j - 1].x()))
+								+ ((nodes[_i - 1].y() - nodes[_j - 1].y())
+										* (nodes[_i - 1].y()
+												- nodes[_j - 1].y()))));
+			}
+
+			graph = new Graph(nodes, routes);
 		}
 
 		nTypes = (int) parser.nextNumber();
