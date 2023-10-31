@@ -1,19 +1,20 @@
 import java.util.Arrays;
+import java.util.PriorityQueue;
+import java.util.Queue;
 
 class Main {
-	private static int nStorage = 0; /* S */
-	private static int nCustomers = 0; /* Z */
-	private static int nRoutes = 0; /* C */
-	private static int nTypes = 0; /* D */
-	private static int nTasks = 0; /* P */
+	public static int nStorage = 0; /* S */
+	public static int nCustomers = 0; /* Z */
+	public static int nRoutes = 0; /* C */
+	public static int nTypes = 0; /* D */
+	public static int nTasks = 0; /* P */
+	public static int graphSize = 0;
 
-	private static Parser parser;
+	public static Parser parser;
+	public static Graph graph;
 
-	private static Storage[] storage;
-	private static Customer[] customers;
-	private static Route[] routes;
-	private static TransportType[] transportTypes;
-	private static Task[] tasks;
+	public static TransportType[] transportTypes;
+	public static Queue<Task> tasks;
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -21,44 +22,61 @@ class Main {
 			System.exit(1);
 		}
 
-		String filepath = args[0];
-		parser = new Parser();
-		parser.parse_file(filepath);
-		// System.out.println(parser);
-		create(parser);
+		create(args[0]);
 		print_all();
 	}
 
 	static void print_all() {
-		System.out.println(Arrays.toString(storage));
-		System.out.println(Arrays.toString(customers));
-		System.out.println(Arrays.toString(routes));
-		System.out.println(Arrays.toString(transportTypes));
-		System.out.println(Arrays.toString(tasks));
+		// System.out.println(Arrays.toString(storage));
+		// System.out.println(Arrays.toString(customers));
+		System.out.println(graph);
+		// System.out.println(Arrays.toString(routes));
+		// System.out.println(Arrays.toString(transportTypes));
+		// System.out.println(tasks);
 	}
 
-	static void create(Parser parser) {
-		nStorage = (int) parser.nextNumber();
-		storage = new Storage[nStorage];
-		for (int i = 0; i < nStorage; i++) {
-			storage[i] = new Storage(i + 1,
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber());
-		}
+	static void create(String filepath) {
+		parser = new Parser();
+		parser.parse_file(filepath);
 
-		nCustomers = (int) parser.nextNumber();
-		customers = new Customer[nCustomers];
-		for (int i = 0; i < nCustomers; i++) {
-			customers[i] = new Customer(i + 1, parser.nextNumber(), parser.nextNumber());
-		}
+		{
+			nStorage = (int) parser.nextNumber();
+			Storage[] storage = new Storage[nStorage];
+			for (int i = 0; i < nStorage; i++) {
+				storage[i] = new Storage(i + 1,
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber());
+			}
 
-		nRoutes = (int) parser.nextNumber();
-		routes = new Route[nRoutes];
-		for (int i = 0; i < nRoutes; i++) {
-			routes[i] = new Route((int) parser.nextNumber(), (int) parser.nextNumber());
+			nCustomers = (int) parser.nextNumber();
+			Customer[] customers = new Customer[nCustomers];
+			for (int i = 0; i < nCustomers; i++) {
+				customers[i] = new Customer(i + nStorage + 1, parser.nextNumber(), parser.nextNumber());
+			}
+
+			Node[] nodes = new Node[nStorage + nCustomers];
+			for (int i = 0; i < nStorage; i++)
+				nodes[i] = storage[i];
+			for (int i = 0; i < nCustomers; i++)
+				nodes[i + nStorage] = customers[i];
+
+			nRoutes = (int) parser.nextNumber();
+			Route[] routes = new Route[nRoutes];
+			for (int t = 0; t < nRoutes; t++) {
+				int _i = (int) parser.nextNumber();
+				int _j = (int) parser.nextNumber();
+				routes[t] = new Route(_i, _j, Math.sqrt(
+						((nodes[_i - 1].x() - nodes[_j - 1].x())
+								* (nodes[_i - 1].x() - nodes[_j - 1].x()))
+								+ ((nodes[_i - 1].y() - nodes[_j - 1].y())
+										* (nodes[_i - 1].y()
+												- nodes[_j - 1].y()))));
+			}
+
+			graph = new Graph(nodes, routes);
 		}
 
 		nTypes = (int) parser.nextNumber();
@@ -76,13 +94,16 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		tasks = new Task[nTasks];
+		// tasks = new LinkedList<Task>();
+		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
+			return a.getTimeStart() - b.getTimeStart();
+		});
 		for (int i = 0; i < nTasks; i++) {
-			tasks[i] = new Task(i + 1,
-					parser.nextNumber(),
+			tasks.add(new Task(i + 1,
 					(int) parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber());
+					(int) parser.nextNumber(),
+					(int) parser.nextNumber(),
+					(int) parser.nextNumber()));
 		}
 	}
 }
