@@ -3,21 +3,20 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 class Main {
-	private static int nStorage = 0; /* S */
-	private static int nCustomers = 0; /* Z */
-	private static int nRoutes = 0; /* C */
-	private static int nTypes = 0; /* D */
-	private static int nTasks = 0; /* P */
-	private static int graphSize = 0;
+	public static int nStorage = 0; /* S */
+	public static int nCustomers = 0; /* Z */
+	public static int nRoutes = 0; /* C */
+	public static int nTypes = 0; /* D */
+	public static int nTasks = 0; /* P */
+	public static int graphSize = 0;
 
-	private static Parser parser;
-	private static Graph graph;
+	public static Parser parser;
+	public static Graph graph;
 
-	private static Storage[] storage;
-	private static Customer[] customers;
-	private static Route[] routes;
-	private static TransportType[] transportTypes;
-	private static Queue<Task> tasks;
+	public static Node[] nodes;
+	public static Route[] routes;
+	public static TransportType[] transportTypes;
+	public static Queue<Task> tasks;
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -42,21 +41,29 @@ class Main {
 		parser = new Parser();
 		parser.parse_file(filepath);
 
-		nStorage = (int) parser.nextNumber();
-		storage = new Storage[nStorage];
-		for (int i = 0; i < nStorage; i++) {
-			storage[i] = new Storage(i + 1,
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber(),
-					parser.nextNumber());
-		}
+		{
+			nStorage = (int) parser.nextNumber();
+			Storage[] storage = new Storage[nStorage];
+			for (int i = 0; i < nStorage; i++) {
+				storage[i] = new Storage(i + 1,
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber(),
+						parser.nextNumber());
+			}
 
-		nCustomers = (int) parser.nextNumber();
-		customers = new Customer[nCustomers];
-		for (int i = 0; i < nCustomers; i++) {
-			customers[i] = new Customer(i + 1, parser.nextNumber(), parser.nextNumber());
+			nCustomers = (int) parser.nextNumber();
+			Customer[] customers = new Customer[nCustomers];
+			for (int i = 0; i < nCustomers; i++) {
+				customers[i] = new Customer(i + nStorage + 1, parser.nextNumber(), parser.nextNumber());
+			}
+
+			nodes = new Node[nStorage + nCustomers];
+			for (int i = 0; i < nStorage; i++)
+				nodes[i] = storage[i];
+			for (int i = 0; i < nCustomers; i++)
+				nodes[i + nStorage] = customers[i];
 		}
 
 		nRoutes = (int) parser.nextNumber();
