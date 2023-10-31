@@ -7,6 +7,14 @@ public class Route {
 		_j = j;
 	}
 
+	public int get_i() {
+		return _i;
+	}
+
+	public int get_j() {
+		return _j;
+	}
+
 	@Override
 	public String toString() {
 		return String.format("{ %d, %d }", _i, _j);

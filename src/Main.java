@@ -1,5 +1,7 @@
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
@@ -16,6 +18,7 @@ class Main {
 
 	private static Storage[] storage;
 	private static Customer[] customers;
+	private static Route[] routes;
 	private static TransportType[] transportTypes;
 	private static Queue<Task> tasks;
 
@@ -30,11 +33,12 @@ class Main {
 	}
 
 	static void print_all() {
-		System.out.println(Arrays.toString(storage));
-		System.out.println(Arrays.toString(customers));
-		System.out.println(graph);
-		System.out.println(Arrays.toString(transportTypes));
-		System.out.println(tasks);
+		// System.out.println(Arrays.toString(storage));
+		// System.out.println(Arrays.toString(customers));
+		// System.out.println(graph);
+		System.out.println(Arrays.toString(routes));
+		// System.out.println(Arrays.toString(transportTypes));
+		// System.out.println(tasks);
 	}
 
 	static void create(String filepath) {
@@ -59,10 +63,12 @@ class Main {
 		}
 
 		nRoutes = (int) parser.nextNumber();
-		graphSize = nStorage + nCustomers;
-		graph = new Graph(graphSize);
+		routes = new Route[nRoutes];
+		// graphSize = nStorage + nCustomers;
+		// graph = new Graph(graphSize);
 		for (int i = 0; i < nRoutes; i++) {
-			graph.add((int) parser.nextNumber(), (int) parser.nextNumber());
+			routes[i] = new Route((int) parser.nextNumber(), (int) parser.nextNumber());
+			// graph.add(routes[i].get_i(), routes[i].get_j());
 		}
 
 		nTypes = (int) parser.nextNumber();
