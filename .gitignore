@@ -10,7 +10,9 @@
 out/
 
 # User Files
+logs/
 data/
+cache/
 .clang-format
 
 # OS
