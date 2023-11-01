@@ -13,7 +13,11 @@ public class Graph {
 		_edges = edges;
 	}
 
-	// TODO: incorporate RandomAccessFile
+	/*
+	 * TODO: incorporate RandomAccessFile
+	 * TODO: store symmetric matrix n(n-1)/2
+	 * --> `#define A(i,j, dim) ((i <= j)?matA[i*dim + j]:matA[j*dim + i])`
+	 */
 	public void floydwarshall_raf() {
 	}
 
