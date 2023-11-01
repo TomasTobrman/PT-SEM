@@ -1,1 +1,1 @@
-javac -cp bin src/*
+javac -d bin -encoding UTF-8 -cp src src/*
