@@ -4,49 +4,53 @@ public class Graph {
 	private Node[] _nodes;
 	private Route[] _edges;
 
+	private double[][] _dist;
+
 	public Graph(Node[] nodes, Route[] edges) {
 		_nodes = nodes;
 		_edges = edges;
 	}
 
-	@Override
-	public String toString() {
-		return Arrays.toString(_nodes) + "\n" + Arrays.toString(_edges);
-	}
-
-	public void floydWarshall () {
+	public void floydWarshall() {
 		double inf = Integer.MAX_VALUE;
-		double[][] dist = new double[_nodes.length][_nodes.length];
+		_dist = new double[_nodes.length][_nodes.length];
 
-		for (int i = 0; i < _nodes.length; i++){
-			for (int j = 0; j < _nodes.length; j++){
-				
-				for (int k = 0; k < _edges.length; k++){
-					if (_edges[k].i() -1 == i && _edges[k].j() -1 == j ){
-						dist[i][j] = _edges[k].weight();
-						dist[j][i] = _edges[k].weight();
+		for (int i = 0; i < _nodes.length; i++) {
+			for (int j = 0; j < _nodes.length; j++) {
+
+				for (int k = 0; k < _edges.length; k++) {
+					if (_edges[k].i() - 1 == i && _edges[k].j() - 1 == j) {
+						_dist[i][j] = _edges[k].weight();
+						_dist[j][i] = _edges[k].weight();
 					}
 				}
-				if (dist[i][j] == 0){
-					dist[i][j] = inf;
+				if (_dist[i][j] == 0) {
+					_dist[i][j] = inf;
+				} else if (i == j) {
+					_dist[i][j] = 0;
 				}
-				else if (i==j) {
-					dist[i][j] = 0;
-				}
-				
+
 			}
-			
+
 		}
 
-		for (int l = 0; l < dist.length; l++) {
-            for (int m = 0; m < dist.length; m++) {
-                for (int n = 0; n < dist.length; n++) {
-                    if ((int) dist[m][l] != (int) inf && (int) dist[l][n] != (int)inf && dist[m][l] + dist[l][n] < dist[m][n]) {
-                       dist[m][n] = dist[m][l] + dist[l][n];
-                    }
-                }
-            }
-        }
+		for (int l = 0; l < _dist.length; l++) {
+			for (int m = 0; m < _dist.length; m++) {
+				for (int n = 0; n < _dist.length; n++) {
+					if ((int) _dist[m][l] != (int) inf && (int) _dist[l][n] != (int) inf
+							&& _dist[m][l] + _dist[l][n] < _dist[m][n]) {
+						_dist[m][n] = _dist[m][l] + _dist[l][n];
+					}
+				}
+			}
+		}
 	}
 
+	@Override
+	public String toString() {
+		String str_dist = "";
+		for (int i = 0; i < _dist.length; i++)
+			str_dist += Arrays.toString(_dist[i]) + "\n";
+		return String.format("%s\n%s\n%s", Arrays.toString(_nodes), Arrays.toString(_edges), str_dist);
+	}
 }

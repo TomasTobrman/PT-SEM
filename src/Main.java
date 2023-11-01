@@ -24,13 +24,11 @@ class Main {
 
 		create(args[0]);
 		print_all();
+
 	}
 
 	static void print_all() {
-		// System.out.println(Arrays.toString(storage));
-		// System.out.println(Arrays.toString(customers));
 		System.out.println(graph);
-		// System.out.println(Arrays.toString(routes));
 		// System.out.println(Arrays.toString(transportTypes));
 		// System.out.println(tasks);
 	}
@@ -68,15 +66,13 @@ class Main {
 			for (int t = 0; t < nRoutes; t++) {
 				int _i = (int) parser.nextNumber();
 				int _j = (int) parser.nextNumber();
-				routes[t] = new Route(_i, _j, Math.sqrt(
-						((nodes[_i - 1].x() - nodes[_j - 1].x())
-								* (nodes[_i - 1].x() - nodes[_j - 1].x()))
-								+ ((nodes[_i - 1].y() - nodes[_j - 1].y())
-										* (nodes[_i - 1].y()
-												- nodes[_j - 1].y()))));
+				double x = nodes[_i - 1].x() - nodes[_j - 1].x();
+				double y = nodes[_i - 1].y() - nodes[_j - 1].y();
+				routes[t] = new Route(_i, _j, (x * x) + (y * y));
 			}
 
 			graph = new Graph(nodes, routes);
+			graph.floydWarshall();
 		}
 
 		nTypes = (int) parser.nextNumber();

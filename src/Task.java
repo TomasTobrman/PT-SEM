@@ -13,9 +13,6 @@ public class Task {
 		_timeEnd = timeEnd;
 	}
 
-	public void process() {
-	}
-
 	public int getTimeStart() {
 		return _timeStart;
 	}
