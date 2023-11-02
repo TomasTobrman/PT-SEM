@@ -1,12 +1,6 @@
 import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.lang.ref.Cleaner;
-import java.nio.MappedByteBuffer;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.PriorityQueue;
-
 
 public class Graph {
 	public final double INF = Double.POSITIVE_INFINITY;
@@ -29,6 +23,10 @@ public class Graph {
 	 * TODO: store symmetric matrix n(n-1)/2
 	 * --> `#define A(i,j, dim) ((i <= j)?matA[i*dim + j]:matA[j*dim + i])`
 	 */
+
+	public Node[] nodes() {
+		return Arrays.copyOf(_nodes, _nodes.length);
+	}
 
 	public boolean floydwarshall_cached() {
 		return floydwarshall_cached(false);
@@ -78,7 +76,7 @@ public class Graph {
 		return true;
 	}
 
-	public void floydWarshall() {
+	public void floydwarshall() {
 		_dist = new double[_nodes.length][_nodes.length];
 
 		for (int i = 0; i < _nodes.length; i++) {
@@ -109,44 +107,43 @@ public class Graph {
 		}
 	}
 
-	public double dijkstra(int indexOne, int indexTwo) {
+	public double dijkstra(int i, int j) {
 		double[] dist = new double[_nodes.length];
-		Arrays.fill(dist, Integer.MAX_VALUE);
-		dist[indexOne] = 0;
+		Arrays.fill(dist, INF);
+		dist[i - 1] = 0;
 
-		PriorityQueue<Integer> queue = new PriorityQueue<>(_nodes.length, new Comparator<Integer>() {
-			public int compare(Integer a, Integer b) {
-				return (int) (dist[a] - dist[b]);
-			}
-		});
+		PriorityQueue<Integer> queue = new PriorityQueue<>(_nodes.length,
+				(a, b) -> (int) (dist[a - 1] - dist[b - 1]));
 
-		queue.offer(indexOne);
+		queue.offer(i);
 
 		while (!queue.isEmpty()) {
 			int u = queue.poll();
-			if (u == indexTwo) {
-				return dist[indexTwo];
+			if (u == j) {
+				return dist[j - 1];
 			}
 
-			for (int n = 0; n < _edges.lenght; n++) {
+			for (Route edge : _edges) {
 				int v = 0;
-				double weight = Integer.MAX_VALUE;
-				if (_edges[n].i() == u) {
-					v = _edges[n].j();
-					weight = _edges[n].weight();
-				}
-				if (_edges[n].j() == u) {
-					v = _edges[n].i();
-					weight = _edges[n].weight();
+				double weight = INF;
+
+				if (edge.i() == u) {
+					v = edge.j();
+					weight = edge.weight();
 				}
 
-				if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
-					dist[v] = dist[u] + weight;
+				if (edge.j() == u) {
+					v = edge.i();
+					weight = edge.weight();
+				}
+
+				if (dist[u - 1] != INF && dist[u - 1] + weight < (v - 1 < 0 ? INF : dist[v - 1])) {
+					dist[v - 1] = dist[u - 1] + weight;
 					queue.offer(v);
 				}
 			}
 		}
-		return Integer.MAX_VALUE;
+		return INF;
 	}
 
 	@Override

@@ -25,6 +25,9 @@ class Main {
 
 		create(args[0]);
 		// print_all();
+		// System.out.println(graph);
+		// for (int i = 0; i <= nTasks; i++)
+		process_next_task();
 	}
 
 	static boolean process_next_task() {
@@ -35,7 +38,11 @@ class Main {
 
 		Task task = tasks.poll();
 
-		int ic = task.iCustomer;
+		int j = task.iCustomer + nStorage;
+		for (int i = 1; i <= nStorage; i++) {
+			System.out.println(String.format("[%d -> %d] %.2f", j, i, graph.dijkstra(j, i)));
+			System.out.flush();
+		}
 		/*
 		 * TODO: implement
 		 * - get path to nearest storage
