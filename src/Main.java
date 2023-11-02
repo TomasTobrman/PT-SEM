@@ -1,6 +1,7 @@
 import java.util.Arrays;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import java.util.Random;
 
 class Main {
 	public static int nStorage = 0; /* S */
@@ -23,14 +24,49 @@ class Main {
 		}
 
 		create(args[0]);
-		print_all();
+		// print_all();
+	}
 
+	static boolean process_next_task() {
+		if (tasks.isEmpty()) {
+			System.out.println("All tasks were processed");
+			return false;
+		}
+
+		Task task = tasks.poll();
+
+		int ic = task.iCustomer;
+		/*
+		 * TODO: implement
+		 * - get path to nearest storage
+		 * - check if storage has available transport
+		 * ? send stored transport
+		 * : generate new transport
+		 */
+
+		return true;
+	}
+
+	static TransportType get_random_transport_type() {
+		Random r = new Random();
+		double rn = r.nextDouble(), d = 0;
+		for (TransportType tt : transportTypes) {
+			d += tt.typeAmount;
+			if (rn <= d)
+				return tt;
+		}
+		System.err.println("[ERR] Could not generate a transport type");
+		return null;
+	}
+
+	static Transport generate_new_transport() {
+		return new Transport(get_random_transport_type());
 	}
 
 	static void print_all() {
 		System.out.println(graph);
-		// System.out.println(Arrays.toString(transportTypes));
-		// System.out.println(tasks);
+		System.out.println(Arrays.toString(transportTypes));
+		System.out.println(tasks);
 	}
 
 	static void create(String filepath) {
@@ -72,7 +108,8 @@ class Main {
 			}
 
 			graph = new Graph(nodes, routes);
-			graph.floydWarshall();
+			// graph.floydWarshall();
+			// graph.floydwarshall_cached();
 		}
 
 		nTypes = (int) parser.nextNumber();
@@ -85,14 +122,14 @@ class Main {
 					parser.nextNumber(),
 					parser.nextNumber(),
 					parser.nextNumber(),
-					parser.nextNumber(),
+					(int) parser.nextNumber(),
 					parser.nextNumber());
 		}
 
 		nTasks = (int) parser.nextNumber();
 		// tasks = new LinkedList<Task>();
 		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
-			return a.getTimeStart() - b.getTimeStart();
+			return a.timeStart - b.timeStart;
 		});
 		for (int i = 0; i < nTasks; i++) {
 			tasks.add(new Task(i + 1,
