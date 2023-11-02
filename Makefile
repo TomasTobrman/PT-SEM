@@ -12,7 +12,7 @@ OBJECTS := $(patsubst $(DIR_SRC)/%.java, $(DIR_BIN)/%.class, $(SOURCES))
 
 # Compile Command
 CC := javac
-CFLAGS := -d $(DIR_BIN) -encoding $(ENCODING) -cp $(DIR_SRC)
+CFLAGS := -d $(DIR_BIN) -encoding $(ENCODING) -cp $(DIR_SRC) --add-exports java.base/sun.nio.ch=ALL-UNNAMED
 
 # Run Command
 RC := java

@@ -31,7 +31,7 @@ public class Parser {
 	private static double parseNumber(String s) {
 		double result;
 		try {
-			result = Double.valueOf(s);
+			result = Double.valueOf(s).doubleValue();
 		} catch (NumberFormatException e) {
 			result = Double.NaN;
 		}
