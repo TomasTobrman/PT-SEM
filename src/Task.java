@@ -1,25 +1,21 @@
 public class Task {
-	private int _timeStart; /* t_z */
-	private int _iCustomer; /* z_p */
-	private int _cargo; /* k_p */
-	private int _timeEnd; /* t_p */
-	private int _id;
+	public final int timeStart; /* t_z */
+	public final int iCustomer; /* z_p */
+	public final int cargo; /* k_p */
+	public final int timeEnd; /* t_p */
+	public final int id;
 
 	public Task(int id, int timeStart, int iCustomer, int cargo, int timeEnd) {
-		_id = id;
-		_timeStart = timeStart;
-		_iCustomer = iCustomer;
-		_cargo = cargo;
-		_timeEnd = timeEnd;
-	}
-
-	public int getTimeStart() {
-		return _timeStart;
+		this.id = id;
+		this.timeStart = timeStart;
+		this.iCustomer = iCustomer;
+		this.cargo = cargo;
+		this.timeEnd = timeEnd;
 	}
 
 	@Override
 	public String toString() {
-		return String.format("{ %d, %d, %d, %d, %d }", _id, _timeStart, _iCustomer, _cargo, _timeEnd);
+		return String.format("{ %d, %d, %d, %d, %d }", id, timeStart, iCustomer, cargo, timeEnd);
 	}
 
 }

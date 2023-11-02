@@ -17,12 +17,13 @@ public class Storage extends Node {
 		_storedTransport = new ArrayList<Transport>();
 	}
 
-	public void send_transport(int cargo, Route[] path) {
+	public void send_transport(Transport transport, int cargo, Route[] path) {
 		System.out.println("sending transport...");
 		if (_stock - cargo < 0) {
 			System.out.println("cannot send transport: not enough stock");
 			return;
 		}
+		// TODO: implement
 		System.out.println("transport sent");
 	}
 
