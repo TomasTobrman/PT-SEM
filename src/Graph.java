@@ -4,7 +4,9 @@ import java.lang.ref.Cleaner;
 import java.nio.MappedByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+
 
 public class Graph {
 	public final double INF = Double.POSITIVE_INFINITY;
@@ -105,6 +107,46 @@ public class Graph {
 				}
 			}
 		}
+	}
+
+	public double dijkstra(int indexOne, int indexTwo) {
+		double[] dist = new double[_nodes.length];
+		Arrays.fill(dist, Integer.MAX_VALUE);
+		dist[indexOne] = 0;
+
+		PriorityQueue<Integer> queue = new PriorityQueue<>(_nodes.length, new Comparator<Integer>() {
+			public int compare(Integer a, Integer b) {
+				return (int) (dist[a] - dist[b]);
+			}
+		});
+
+		queue.offer(indexOne);
+
+		while (!queue.isEmpty()) {
+			int u = queue.poll();
+			if (u == indexTwo) {
+				return dist[indexTwo];
+			}
+
+			for (int n = 0; n < _edges.lenght; n++) {
+				int v = 0;
+				double weight = Integer.MAX_VALUE;
+				if (_edges[n].i() == u) {
+					v = _edges[n].j();
+					weight = _edges[n].weight();
+				}
+				if (_edges[n].j() == u) {
+					v = _edges[n].i();
+					weight = _edges[n].weight();
+				}
+
+				if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+					dist[v] = dist[u] + weight;
+					queue.offer(v);
+				}
+			}
+		}
+		return Integer.MAX_VALUE;
 	}
 
 	@Override
