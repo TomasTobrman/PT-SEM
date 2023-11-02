@@ -47,48 +47,46 @@ public class Graph {
 			}
 		}
 	}
+
 	public double dijkstra(int indexOne, int indexTwo) {
 		double[] dist = new double[_nodes.length];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[indexOne] = 0;
-		
+		Arrays.fill(dist, Integer.MAX_VALUE);
+		dist[indexOne] = 0;
 
 		PriorityQueue<Integer> queue = new PriorityQueue<>(_nodes.length, new Comparator<Integer>() {
-            public double compare(Integer a, Integer b) {
-                return (int)(dist[a] - dist[b]);
-            }
-        });
+			public int compare(Integer a, Integer b) {
+				return (int) (dist[a] - dist[b]);
+			}
+		});
 
-        queue.offer(indexOne);
+		queue.offer(indexOne);
 
-        while (!queue.isEmpty()) {
-            int u = queue.poll();
-			if (u==indexTwo){
+		while (!queue.isEmpty()) {
+			int u = queue.poll();
+			if (u == indexTwo) {
 				return dist[indexTwo];
 			}
 
-            for (int n = 0; n < _edges.lenght; n++) {
+			for (int n = 0; n < _edges.lenght; n++) {
 				int v = 0;
 				double weight = Integer.MAX_VALUE;
-			    if (_edges[n].i() == u){
+				if (_edges[n].i() == u) {
 					v = _edges[n].j();
 					weight = _edges[n].weight();
 				}
-				if (_edges[n].j() == u){
+				if (_edges[n].j() == u) {
 					v = _edges[n].i();
 					weight = _edges[n].weight();
 				}
-			
-                if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
-                    dist[v] = dist[u] + weight;
-                    queue.offer(v);
-                }
-            }
-        }
+
+				if (dist[u] != Integer.MAX_VALUE && dist[u] + weight < dist[v]) {
+					dist[v] = dist[u] + weight;
+					queue.offer(v);
+				}
+			}
+		}
 		return Integer.MAX_VALUE;
-	} 
-
-
+	}
 
 	@Override
 	public String toString() {
