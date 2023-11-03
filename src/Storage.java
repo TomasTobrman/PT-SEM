@@ -3,13 +3,13 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 public class Storage extends Node {
-	private double _restockTime; /* t_s */
-	private double _loadUnloadTime; /* t_n */
-	private double _stock; /* k_s */
+	private int _restockTime; /* t_s */
+	private int _loadUnloadTime; /* t_n */
+	private int _stock; /* k_s */
 
 	private Queue<Transport> _storedTransport;
 
-	public Storage(int id, double posx, double posy, double stock, double restockTime, double loadUnloadTime) {
+	public Storage(int id, double posx, double posy, int stock, int restockTime, int loadUnloadTime) {
 		super(id, posx, posy);
 
 		_stock = stock;
@@ -34,14 +34,18 @@ public class Storage extends Node {
 		_storedTransport.offer(t);
 	}
 
-	public boolean send_transport(Transport transport, int cargo, Route[] path) {
-		System.out.println("sending transport...");
+	// TODO: implement
+	public boolean send_transport(int time, Transport transport, int cargo) {
+		System.out.println(String.format("Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
+				time, transport.id, _i, cargo, time + (_loadUnloadTime * cargo)));
 		if (_stock - cargo < 0) {
 			System.out.println("cannot send transport: not enough stock");
 			return false;
 		}
-		// TODO: implement
-		System.out.println("transport sent");
+
+		_stock -= cargo;
+		transport.cargo(cargo);
+
 		return true;
 	}
 

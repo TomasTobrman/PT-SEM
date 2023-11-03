@@ -32,7 +32,6 @@ class Main {
 
 	/*
 	 * TODO: implement
-	 * - get path to storage nearest from customer
 	 * - store tasks being processed
 	 */
 	static boolean process_next_task() {
@@ -73,8 +72,21 @@ class Main {
 		}
 		Storage s = (Storage) graph.getNode(near_i);
 		Transport t = s.get_stored_transport(min_dijk * 2); // to and from
-		t = (t == null) ? generate_new_transport() : t;
-		return s.send_transport(t, t.cargo(), new Route[] {});
+		if (t == null) {
+			int i = 0;
+			do {
+				t = generate_new_transport();
+				i++;
+			} while (i < 100 && t.type.distance < min_dijk * 2);
+			if (i >= 100) {
+				System.err.println("[ERR] No suitable transport for the task");
+				return false;
+			}
+		}
+
+		s.send_transport(task.timeStart, t, task.cargo);
+
+		return true;
 	}
 
 	static TransportType get_random_transport_type() {
@@ -110,9 +122,9 @@ class Main {
 				storage[i] = new Storage(i + 1,
 						parser.nextNumber(),
 						parser.nextNumber(),
-						parser.nextNumber(),
-						parser.nextNumber(),
-						parser.nextNumber());
+						(int) parser.nextNumber(),
+						(int) parser.nextNumber(),
+						(int) parser.nextNumber());
 			}
 
 			nCustomers = (int) parser.nextNumber();
@@ -132,7 +144,7 @@ class Main {
 			for (int t = 0; t < nRoutes; t++) {
 				int _i = (int) parser.nextNumber();
 				int _j = (int) parser.nextNumber();
-				routes[t] = new Route(_i, _j, nodes[_i - 1].dist_sq(nodes[_j - 1]));
+				routes[t] = new Route(_i, _j, nodes[_i - 1].dist(nodes[_j - 1]));
 			}
 
 			graph = new Graph(nodes, routes);
