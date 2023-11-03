@@ -33,13 +33,7 @@ class Main {
 	/*
 	 * TODO: implement
 	 * - get path to storage nearest from customer
-	 * - check if storage has available transport
-	 * ? send stored transport
-	 * : generate new transport
-	 *
-	 * TODO: optimize
-	 * sort storage nodes by "air" distance to customer
-	 * calculate dijkstra for this sorted set
+	 * - store tasks being processed
 	 */
 	static boolean process_next_task() {
 		if (tasks.isEmpty()) {
@@ -49,13 +43,14 @@ class Main {
 
 		Task task = tasks.poll();
 
-		int j = task.iCustomer + nStorage;
-		// sort storage by distance to customer
-		// calculate dijkstra
+		System.out.println(String.format(
+				"Cas: %d, Pozadavek: %d, Zakaznik: %d, Pocet pytlu: %d, Deadline: %d",
+				task.timeStart, task.id, task.iCustomer, task.cargo, task.timeStart + task.timeEnd));
 
+		int j = task.iCustomer + nStorage;
 		double min_dist = graph.INF, cur_dist;
 		double min_dijk = graph.INF, cur_dijk;
-		int near_i = 0;
+		int near_i = 1;
 		for (int i = 1; i <= nStorage; i++) {
 			cur_dist = graph.getNode(i).dist_sq(graph.getNode(j));
 			if (cur_dist > min_dist)
@@ -73,12 +68,13 @@ class Main {
 			// graph distance is for now shortest
 			min_dijk = cur_dijk;
 			near_i = i;
-			System.out.println(String.format(
-					"[%d -> %d] : %.2f (%.2f)",
-					j, near_i, min_dijk, min_dist));
+			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
+			// j, near_i, min_dijk, min_dist));
 		}
-
-		return true;
+		Storage s = (Storage) graph.getNode(near_i);
+		Transport t = s.get_stored_transport(min_dijk * 2); // to and from
+		t = (t == null) ? generate_new_transport() : t;
+		return s.send_transport(t, t.cargo(), new Route[] {});
 	}
 
 	static TransportType get_random_transport_type() {
@@ -159,7 +155,6 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		// tasks = new LinkedList<Task>();
 		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
 			return a.timeStart - b.timeStart;
 		});
