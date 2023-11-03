@@ -30,6 +30,17 @@ class Main {
 		process_next_task();
 	}
 
+	/*
+	 * TODO: implement
+	 * - get path to storage nearest from customer
+	 * - check if storage has available transport
+	 * ? send stored transport
+	 * : generate new transport
+	 *
+	 * TODO: optimize
+	 * sort storage nodes by "air" distance to customer
+	 * calculate dijkstra for this sorted set
+	 */
 	static boolean process_next_task() {
 		if (tasks.isEmpty()) {
 			System.out.println("All tasks were processed");
@@ -39,17 +50,33 @@ class Main {
 		Task task = tasks.poll();
 
 		int j = task.iCustomer + nStorage;
+		// sort storage by distance to customer
+		// calculate dijkstra
+
+		double min_dist = graph.INF, cur_dist;
+		double min_dijk = graph.INF, cur_dijk;
+		int near_i = 0;
 		for (int i = 1; i <= nStorage; i++) {
-			System.out.println(String.format("[%d -> %d] %.2f", j, i, graph.dijkstra(j, i)));
-			System.out.flush();
+			cur_dist = graph.getNode(i).dist_sq(graph.getNode(j));
+			if (cur_dist > min_dist)
+				continue;
+
+			// air distance is for now shortest
+			min_dist = cur_dist;
+
+			// can calculate dijkstra
+			cur_dijk = graph.dijkstra(i, j);
+
+			if (cur_dijk > min_dijk)
+				continue;
+
+			// graph distance is for now shortest
+			min_dijk = cur_dijk;
+			near_i = i;
+			System.out.println(String.format(
+					"[%d -> %d] : %.2f (%.2f)",
+					j, near_i, min_dijk, min_dist));
 		}
-		/*
-		 * TODO: implement
-		 * - get path to nearest storage
-		 * - check if storage has available transport
-		 * ? send stored transport
-		 * : generate new transport
-		 */
 
 		return true;
 	}
@@ -109,9 +136,7 @@ class Main {
 			for (int t = 0; t < nRoutes; t++) {
 				int _i = (int) parser.nextNumber();
 				int _j = (int) parser.nextNumber();
-				double x = nodes[_i - 1].x() - nodes[_j - 1].x();
-				double y = nodes[_i - 1].y() - nodes[_j - 1].y();
-				routes[t] = new Route(_i, _j, (x * x) + (y * y));
+				routes[t] = new Route(_i, _j, nodes[_i - 1].dist_sq(nodes[_j - 1]));
 			}
 
 			graph = new Graph(nodes, routes);

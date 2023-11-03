@@ -20,6 +20,14 @@ public class Node {
 		return _y;
 	}
 
+	public double dist_sq(Node o) {
+		return ((_x - o.x()) * (_x - o.x()) + (_y - o.y()) * (_y - o.y()));
+	}
+
+	public double dist(Node o) {
+		return Math.sqrt(dist_sq(o));
+	}
+
 	@Override
 	public String toString() {
 		return String.format("{ %d, %.2f, %.2f }", _i, _x, _y);
