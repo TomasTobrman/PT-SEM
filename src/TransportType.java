@@ -1,3 +1,5 @@
+import java.util.Random;
+
 public class TransportType {
 	public final String label;
 	public final double speedMin; /* v_min */
@@ -22,6 +24,18 @@ public class TransportType {
 		this.cargoMax = cargoMax;
 		this.typeAmount = typeAmount;
 	}
+	public final double speed (){
+		Random rd = new Random();
+		return (rd.nextDouble()*(speedMax-speedMin)+speedMin);
+	}
+	
+	public final double distance(){
+		Random rd = new Random();
+        double rd1 = 1.0 - rd.nextDouble(); 
+        double rd2 = 1.0 - rd.nextDouble(); 
+		double param = Math.sqrt(-2.0 * Math.log(rd1)) * Math.cos(2 * Math.PI * rd2);
+		return (((distMax+distMin)/2) + param *((distMax-distMin)/4));
+	} 
 
 	@Override
 	public String toString() {
