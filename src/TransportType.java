@@ -10,10 +10,13 @@ public class TransportType {
 	public final int cargoMax; /* k_d */
 	public final double typeAmount; /* p_d */
 	public final int id;
+	public final double speed;
+	public final double distance;
 
 	public TransportType(int id, String label, double speedMin, double speedMax,
 			double distMin, double distMax, double timeRepair,
 			int cargoMax, double typeAmount) {
+		Random rd = new Random();
 		this.id = id;
 		this.label = label;
 		this.speedMin = speedMin;
@@ -23,20 +26,11 @@ public class TransportType {
 		this.timeRepair = timeRepair;
 		this.cargoMax = cargoMax;
 		this.typeAmount = typeAmount;
-	}
-	public final double speed (){
-		Random rd = new Random();
-		return (rd.nextDouble()*(speedMax-speedMin)+speedMin);
+		this.speed = (rd.nextDouble()*(speedMax-speedMin)+speedMin);
+		this.distance = (((distMax+distMin)/2) + Math.sqrt(-2.0 * Math.log(1.0 - rd.nextDouble()))
+		 	* Math.cos(2 * Math.PI * (1.0 - rd.nextDouble())) *((distMax-distMin)/4)); 
 	}
 	
-	public final double distance(){
-		Random rd = new Random();
-        double rd1 = 1.0 - rd.nextDouble(); 
-        double rd2 = 1.0 - rd.nextDouble(); 
-		double param = Math.sqrt(-2.0 * Math.log(rd1)) * Math.cos(2 * Math.PI * rd2);
-		return (((distMax+distMin)/2) + param *((distMax-distMin)/4));
-	} 
-
 	@Override
 	public String toString() {
 		return String.format("{ %d, \"%s\", %.2f, %.2f, %.2f, %.2f, %.2f, %d, %.2f }",
