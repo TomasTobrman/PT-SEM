@@ -3,59 +3,52 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 public class Storage extends Node {
-	private int _restockTime; /* t_s */
-	private int _loadUnloadTime; /* t_n */
+	public final int restockTime; /* t_s */
+	public final int loadUnloadTime; /* t_n */
+
 	private int _stock; /* k_s */
 
 	private Queue<Transport> _storedTransport;
 
-	public Storage(int id, double posx, double posy, int stock, int restockTime, int loadUnloadTime) {
+	public Storage(final int id,
+			final double posx,
+			final double posy,
+			int stock,
+			final int restockTime,
+			final int loadUnloadTime) {
 		super(id, posx, posy);
 
 		_stock = stock;
-		_restockTime = restockTime;
-		_loadUnloadTime = loadUnloadTime;
+		this.restockTime = restockTime;
+		this.loadUnloadTime = loadUnloadTime;
 
-		// TODO: implement comparator
-		_storedTransport = new PriorityQueue<Transport>((a, b) -> (int) (0));
+		_storedTransport = new PriorityQueue<Transport>(
+				(a, b) -> (int) ((int) (b.distance_can_go() - a.distance_can_go())));
 	}
 
-	public Transport get_stored_transport(double distance) {
+	public int loadTransport(int time, Transport transport, int cargo) {
+		int time_offset = super.loadTransport(transport, cargo);
+
+		System.out.println(String.format(
+				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
+				time, transport.id, i, cargo, time + time_offset));
+
+		return time_offset;
+	}
+
+	public Transport getStoredTransport(double distance) {
 		if (_storedTransport.isEmpty())
 			return null;
-
-		// check if transport can make the distance
-		// ? return transport in queue
-		// : return null
-		return _storedTransport.poll();
+		return _storedTransport.peek().distance_can_go() >= distance ? _storedTransport.poll() : null;
 	}
 
-	public void return_transport(Transport t) {
+	public void storeTransport(Transport t) {
 		_storedTransport.offer(t);
-	}
-
-	// TODO: implement
-	public boolean send_transport(int time, Transport transport, int cargo, int from, int to, double distance) {
-		int time_offset = _loadUnloadTime * cargo;
-
-		if (_stock - cargo < 0) {
-			time_offset += _restockTime;
-		}
-
-		System.out.println(String.format("Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
-				time, transport.id, _i, cargo, time + time_offset));
-
-		_stock -= cargo;
-		transport.cargo(cargo);
-
-		transport.send(time + time_offset, from, to, distance);
-
-		return true;
 	}
 
 	@Override
 	public String toString() {
 		return String.format("{ %d, %.2f, %.2f, %.0f, %.2f, %.2f }",
-				_i, _x, _y, _stock, _restockTime, _loadUnloadTime);
+				i, x, y, _stock, restockTime, loadUnloadTime);
 	}
 }

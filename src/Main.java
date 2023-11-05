@@ -19,9 +19,6 @@ class Main {
 
 	public static TransportType[] transportTypes;
 	public static Queue<Task> tasks;
-	public static Queue<Transport> onTheWay;
-
-	public static List<Queue<Event>> event_bus;
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -29,62 +26,19 @@ class Main {
 			System.exit(1);
 		}
 
-		event_bus = new ArrayList<Queue<Event>>();
+		createAll(args[0]);
 
-		create(args[0]);
-
-		process_next_task();
-
-		// Queue<Event> q = null;
-		// for (int time = 0;; time++) {
-		// q = event_bus.get(time);
-		// if (q == null)
-		// continue;
-		//
-		// while (!q.isEmpty()) {
-		// Event e = q.poll();
-		// e.process(tasks.poll());
-		// }
-		// }
-	}
-
-	public static void add_event(int time, Event event) {
-		if (event_bus.get(time) != null) {
-			event_bus.get(time).offer(event);
-			return;
+		while (!tasks.isEmpty()) {
+			processTask(tasks.poll());
 		}
-
-		Queue q = new LinkedList<Event>();
-		q.offer(event);
-		event_bus.add(time, q);
 	}
 
-	static void process_task(Task task) {
-		System.out.println(task);
-	}
-
-	/*
-	 * TODO: implement
-	 * - store tasks being processed
-	 */
-	static boolean process_next_task() {
-		if (tasks.isEmpty()) {
-			System.out.println("All tasks were processed");
-			return false;
-		}
-
-		Task task = tasks.poll();
-
-		System.out.println(String.format(
-				"Cas: %d, Pozadavek: %d, Zakaznik: %d, Pocet pytlu: %d, Deadline: %d",
-				task.timeStart, task.id, task.iCustomer, task.cargo, task.timeStart + task.timeEnd));
-
-		int j = task.iCustomer + nStorage;
+	static Storage getNearestStorage(int from) {
 		double min_dist = graph.INF, cur_dist;
 		double min_dijk = graph.INF, cur_dijk;
 		int near_i = 1;
 		for (int i = 1; i <= nStorage; i++) {
-			cur_dist = graph.getNode(i).dist_sq(graph.getNode(j));
+			cur_dist = graph.getNode(i).dist_sq(graph.getNode(from));
 			if (cur_dist > min_dist)
 				continue;
 
@@ -92,8 +46,7 @@ class Main {
 			min_dist = cur_dist;
 
 			// can calculate dijkstra
-			double[] path = graph.dijkstra(i, j);
-			cur_dijk = path[nStorage + nCustomers];
+			cur_dijk = graph.dijkstra(i, from)[nStorage + nCustomers];
 
 			if (cur_dijk > min_dijk)
 				continue;
@@ -104,30 +57,51 @@ class Main {
 			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
 			// j, near_i, min_dijk, min_dist));
 		}
-		Storage storage = (Storage) graph.getNode(near_i);
-		Transport transport = storage.get_stored_transport(min_dijk * 2); // to and from
-		if (transport == null) {
-			int i = 0;
-			do {
-				transport = generate_new_transport();
-				i++;
-			} while (i < 100 && transport.type.distance < min_dijk * 2);
-			if (i >= 100) {
-				System.err.println("[ERR] No suitable transport for the task");
-				return false;
-			}
+		return (Storage) graph.getNode(near_i);
+	}
+
+	static double[] getShortestPath(int from, int to) {
+		return graph.dijkstra(from, to);
+	}
+
+	static boolean processTask(Task task) {
+		if (task == null)
+			return false;
+
+		if (task.inProgress()) {
+			task.end();
+			return true;
 		}
 
-		if (storage.send_transport(task.timeStart, transport, task.cargo, near_i, j, min_dijk)) {
-			// onTheWay.offer(transport);
-			Customer customer = (Customer) graph.getNode(j);
-			customer.receive_transport(transport);
+		task.start(task.timeStart);
+
+		int iCustomer = task.iCustomer + nStorage;
+		Customer customer = (Customer) graph.getNode(iCustomer);
+		Storage storage = getNearestStorage(iCustomer);
+		int iStorage = storage.i;
+
+		double[] path = getShortestPath(iStorage, iCustomer);
+		double distance = path[nStorage + nCustomers];
+
+		Transport transport = storage.getStoredTransport(distance * 2);
+
+		int ti = 0;
+		while (transport == null || (transport.type.distance < distance * 2 && ti < 100)) {
+			transport = new Transport(getRandomTransportType());
 		}
+
+		if (ti >= 100) {
+			System.err.println("[ERR] No suitable transport for the task");
+			return false;
+		}
+
+		task.process(task.timeStart, transport, storage, customer, distance);
+		tasks.offer(task);
 
 		return true;
 	}
 
-	static TransportType get_random_transport_type() {
+	static TransportType getRandomTransportType() {
 		Random r = new Random();
 		double rn = r.nextDouble(), d = 0;
 		for (TransportType tt : transportTypes) {
@@ -139,22 +113,15 @@ class Main {
 		return null;
 	}
 
-	static Transport generate_new_transport() {
-		return new Transport(get_random_transport_type());
-	}
-
-	static void print_all() {
+	static void printAll() {
 		System.out.println(graph);
 		System.out.println(Arrays.toString(transportTypes));
 		System.out.println(tasks);
 	}
 
-	static void create(String filepath) {
+	static void createAll(String filepath) {
 		parser = new Parser();
 		parser.parse_file(filepath);
-
-		onTheWay = new PriorityQueue<Transport>(
-				(a, b) -> (int) (a.time_to_destination() - b.time_to_destination()));
 
 		{
 			nStorage = (int) parser.nextNumber();
@@ -208,7 +175,7 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> (int) (a.timeStart - b.timeStart));
+		tasks = new PriorityQueue<Task>(nTasks);
 		// tasks = new LinkedList<Task>();
 		for (int i = 0, time = 0; i < nTasks; i++) {
 			time = (int) parser.nextNumber();
