@@ -33,37 +33,6 @@ class Main {
 		}
 	}
 
-	static Storage getNearestStorage(int from) {
-		double min_dist = graph.INF, cur_dist;
-		double min_dijk = graph.INF, cur_dijk;
-		int near_i = 1;
-		for (int i = 1; i <= nStorage; i++) {
-			cur_dist = graph.getNode(i).dist_sq(graph.getNode(from));
-			if (cur_dist > min_dist)
-				continue;
-
-			// air distance is for now shortest
-			min_dist = cur_dist;
-
-			// can calculate dijkstra
-			cur_dijk = graph.dijkstra(i, from)[nStorage + nCustomers];
-
-			if (cur_dijk > min_dijk)
-				continue;
-
-			// graph distance is for now shortest
-			min_dijk = cur_dijk;
-			near_i = i;
-			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
-			// j, near_i, min_dijk, min_dist));
-		}
-		return (Storage) graph.getNode(near_i);
-	}
-
-	static double[] getShortestPath(int from, int to) {
-		return graph.dijkstra(from, to);
-	}
-
 	static boolean processTask(Task task) {
 		if (task == null)
 			return false;
@@ -77,17 +46,39 @@ class Main {
 
 		int iCustomer = task.iCustomer + nStorage;
 		Customer customer = (Customer) graph.getNode(iCustomer);
-		Storage storage = getNearestStorage(iCustomer);
-		int iStorage = storage.i;
+		double[] path = null, min_path = null;
 
-		double[] path = getShortestPath(iStorage, iCustomer);
-		double distance = path[nStorage + nCustomers];
+		// dijkstra
+		double min_dist = graph.INF, cur_dist;
+		double min_dijk = graph.INF, cur_dijk;
+		int near_i = 1;
+		for (int i = 1; i <= nStorage; i++) {
+			cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
+			if (cur_dist > min_dist)
+				continue;
 
-		Transport transport = storage.getStoredTransport(distance * 2);
+			// air distance is for now shortest
+			min_dist = cur_dist;
+
+			// can calculate dijkstra
+			path = graph.dijkstra(i, iCustomer);
+			cur_dijk = path[nStorage + nCustomers];
+
+			if (cur_dijk > min_dijk)
+				continue;
+
+			// graph distance is for now shortest
+			min_path = path;
+			min_dijk = cur_dijk;
+			near_i = i;
+		}
+		Storage storage = (Storage) graph.getNode(near_i);
+		Transport transport = storage.getStoredTransport(min_dijk * 2);
 
 		int ti = 0;
-		while (transport == null || (transport.type.distance < distance * 2 && ti < 100)) {
+		while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
 			transport = new Transport(getRandomTransportType());
+			ti++;
 		}
 
 		if (ti >= 100) {
@@ -95,7 +86,7 @@ class Main {
 			return false;
 		}
 
-		task.process(task.timeStart, transport, storage, customer, distance);
+		task.process(task.timeStart, transport, storage, customer, min_dijk);
 		tasks.offer(task);
 
 		return true;
@@ -156,8 +147,6 @@ class Main {
 			}
 
 			graph = new Graph(nodes, routes);
-			// graph.floydWarshall();
-			// graph.floydwarshall_cached();
 		}
 
 		nTypes = (int) parser.nextNumber();
@@ -176,20 +165,14 @@ class Main {
 
 		nTasks = (int) parser.nextNumber();
 		tasks = new PriorityQueue<Task>(nTasks);
-		// tasks = new LinkedList<Task>();
-		for (int i = 0, time = 0; i < nTasks; i++) {
-			time = (int) parser.nextNumber();
-			Task t = new Task(i + 1, time,
+		// TODO: replace
+		// for (int i = 0; i < nTasks; i++) {
+		for (int i = 0; i < 1; i++) {
+			tasks.offer(new Task(i + 1,
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
-					(int) parser.nextNumber());
-			tasks.offer(t);
-			// add_event(time, (args) -> {
-			// if (args.length < 1)
-			// return;
-			// if (args[0] instanceof Task)
-			// process_task((Task) args[0]);
-			// });
+					(int) parser.nextNumber(),
+					(int) parser.nextNumber()));
 		}
 	}
 }
