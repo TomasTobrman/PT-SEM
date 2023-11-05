@@ -36,12 +36,14 @@ public class Storage extends Node {
 
 	// TODO: implement
 	public boolean send_transport(int time, Transport transport, int cargo) {
-		System.out.println(String.format("Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
-				time, transport.id, _i, cargo, time + (_loadUnloadTime * cargo)));
+		int time_offset = _loadUnloadTime * cargo;
+
 		if (_stock - cargo < 0) {
-			System.out.println("cannot send transport: not enough stock");
-			return false;
+			time_offset += _restockTime;
 		}
+
+		System.out.println(String.format("Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
+				time, transport.id, _i, cargo, time + time_offset));
 
 		_stock -= cargo;
 		transport.cargo(cargo);

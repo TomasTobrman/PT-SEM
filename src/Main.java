@@ -1,4 +1,7 @@
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
@@ -18,17 +21,44 @@ class Main {
 	public static Queue<Task> tasks;
 	public static Queue<Transport> onTheWay;
 
+	public static List<Queue<Event>> event_bus;
+
 	public static void main(String[] args) {
 		if (args.length < 1) {
 			System.err.println("[ERR] Missing Arguments: <filepath>");
 			System.exit(1);
 		}
 
+		event_bus = new ArrayList<Queue<Event>>();
+
 		create(args[0]);
-		// print_all();
-		// System.out.println(graph);
-		// for (int i = 0; i <= nTasks; i++)
-		process_next_task();
+
+		Queue<Event> q = null;
+		for (int time = 0;; time++) {
+			q = event_bus.get(time);
+			if (q == null)
+				continue;
+
+			while (!q.isEmpty()) {
+				Event e = q.poll();
+				e.process(tasks.poll());
+			}
+		}
+	}
+
+	public static void add_event(int time, Event event) {
+		if (event_bus.get(time) != null) {
+			event_bus.get(time).offer(event);
+			return;
+		}
+
+		Queue q = new LinkedList<Event>();
+		q.offer(event);
+		event_bus.add(time, q);
+	}
+
+	static void process_task(Task task) {
+		System.out.println(task);
 	}
 
 	/*
@@ -173,15 +203,22 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
-			return a.timeStart - b.timeStart;
-		});
-		for (int i = 0; i < nTasks; i++) {
-			tasks.add(new Task(i + 1,
+		// tasks = new PriorityQueue<Task>(nTasks, (a, b) -> (int) (a.timeStart -
+		// b.timeStart));
+		tasks = new LinkedList<Task>();
+		for (int i = 0, time = 0; i < nTasks; i++) {
+			time = (int) parser.nextNumber();
+			Task t = new Task(i + 1, time,
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
-					(int) parser.nextNumber(),
-					(int) parser.nextNumber()));
+					(int) parser.nextNumber());
+			tasks.offer(t);
+			add_event(time, (args) -> {
+				if (args.length < 1)
+					return;
+				if (args[0] instanceof Task)
+					process_task((Task) args[0]);
+			});
 		}
 	}
 }
