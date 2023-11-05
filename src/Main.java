@@ -33,17 +33,19 @@ class Main {
 
 		create(args[0]);
 
-		Queue<Event> q = null;
-		for (int time = 0;; time++) {
-			q = event_bus.get(time);
-			if (q == null)
-				continue;
+		process_next_task();
 
-			while (!q.isEmpty()) {
-				Event e = q.poll();
-				e.process(tasks.poll());
-			}
-		}
+		// Queue<Event> q = null;
+		// for (int time = 0;; time++) {
+		// q = event_bus.get(time);
+		// if (q == null)
+		// continue;
+		//
+		// while (!q.isEmpty()) {
+		// Event e = q.poll();
+		// e.process(tasks.poll());
+		// }
+		// }
 	}
 
 	public static void add_event(int time, Event event) {
@@ -90,7 +92,8 @@ class Main {
 			min_dist = cur_dist;
 
 			// can calculate dijkstra
-			cur_dijk = graph.dijkstra(i, j);
+			double[] path = graph.dijkstra(i, j);
+			cur_dijk = path[nStorage + nCustomers];
 
 			if (cur_dijk > min_dijk)
 				continue;
@@ -115,8 +118,10 @@ class Main {
 			}
 		}
 
-		if (storage.send_transport(task.timeStart, transport, task.cargo)) {
-			onTheWay.offer(transport);
+		if (storage.send_transport(task.timeStart, transport, task.cargo, near_i, j, min_dijk)) {
+			// onTheWay.offer(transport);
+			Customer customer = (Customer) graph.getNode(j);
+			customer.receive_transport(transport);
 		}
 
 		return true;
@@ -203,9 +208,8 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		// tasks = new PriorityQueue<Task>(nTasks, (a, b) -> (int) (a.timeStart -
-		// b.timeStart));
-		tasks = new LinkedList<Task>();
+		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> (int) (a.timeStart - b.timeStart));
+		// tasks = new LinkedList<Task>();
 		for (int i = 0, time = 0; i < nTasks; i++) {
 			time = (int) parser.nextNumber();
 			Task t = new Task(i + 1, time,
@@ -213,12 +217,12 @@ class Main {
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber());
 			tasks.offer(t);
-			add_event(time, (args) -> {
-				if (args.length < 1)
-					return;
-				if (args[0] instanceof Task)
-					process_task((Task) args[0]);
-			});
+			// add_event(time, (args) -> {
+			// if (args.length < 1)
+			// return;
+			// if (args[0] instanceof Task)
+			// process_task((Task) args[0]);
+			// });
 		}
 	}
 }

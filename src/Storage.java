@@ -35,7 +35,7 @@ public class Storage extends Node {
 	}
 
 	// TODO: implement
-	public boolean send_transport(int time, Transport transport, int cargo) {
+	public boolean send_transport(int time, Transport transport, int cargo, int from, int to, double distance) {
 		int time_offset = _loadUnloadTime * cargo;
 
 		if (_stock - cargo < 0) {
@@ -47,6 +47,8 @@ public class Storage extends Node {
 
 		_stock -= cargo;
 		transport.cargo(cargo);
+
+		transport.send(time + time_offset, from, to, distance);
 
 		return true;
 	}

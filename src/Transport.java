@@ -11,6 +11,7 @@ public class Transport {
 
 	private int _from = 0;
 	private int _to = 0;
+	private int _time_sent = 0;
 
 	public Transport(TransportType type) {
 		id = ++count;
@@ -27,11 +28,16 @@ public class Transport {
 		_cargo = cargo;
 	}
 
-	public void send(int from, int to, double distance) {
+	public void send(int time, int from, int to, double distance) {
+		_time_sent = time;
 		_from = from;
 		_to = to;
 		_dist_to_travel = distance;
 		_dist_traveled = 0;
+	}
+
+	public int time_of_arival() {
+		return _time_sent + time_to_destination();
 	}
 
 	public int time_to_destination() {
