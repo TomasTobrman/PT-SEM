@@ -109,7 +109,7 @@ public class Graph {
 
 	public double[] dijkstra(int i, int j) {
 		double[] dist = new double[_nodes.length];
-		double[] before = new int [_nodes.length+1];
+		double[] before = new double [_nodes.length+1];
 		Arrays.fill(dist, INF);
 		dist[i - 1] = 0;
 		before[i-1] = -1;
@@ -122,7 +122,7 @@ public class Graph {
 		while (!queue.isEmpty()) {
 			int u = queue.poll();
 			if (u == j) {
-				before[_nodes.length+1] = dist[j - 1]
+				before[_nodes.length+1] = dist[j - 1];
 				return before;
 			}
 
@@ -147,7 +147,8 @@ public class Graph {
 				}
 			}
 		}
-		return INF;
+		Arrays.fill(before, INF); ;
+		return before;
 	}
 
 	@Override
