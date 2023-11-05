@@ -24,8 +24,12 @@ public class Graph {
 	 * --> `#define A(i,j, dim) ((i <= j)?matA[i*dim + j]:matA[j*dim + i])`
 	 */
 
-	public Node[] nodes() {
-		return Arrays.copyOf(_nodes, _nodes.length);
+	public Node getNode(int i) {
+		return _nodes[i - 1];
+	}
+
+	public Route getRoute(int i) {
+		return _edges[i - 1];
 	}
 
 	public boolean floydwarshall_cached() {
@@ -51,8 +55,10 @@ public class Graph {
 		for (int i = 0; i < _nodes.length; i++) {
 			for (int j = 0; j < _nodes.length; j++) {
 				for (Route r : _edges) {
-					_matrix.set(r.i() - 1, r.j() - 1, r.weight());
-					_matrix.set(r.j() - 1, r.i() - 1, r.weight());
+					if (r.i() - 1 == i && r.j() - 1 == j) {
+						_matrix.set(r.i() - 1, r.j() - 1, r.weight());
+						_matrix.set(r.j() - 1, r.i() - 1, r.weight());
+					}
 				}
 
 				if (i == j)
@@ -81,10 +87,10 @@ public class Graph {
 
 		for (int i = 0; i < _nodes.length; i++) {
 			for (int j = 0; j < _nodes.length; j++) {
-				for (int k = 0; k < _edges.length; k++) {
-					if (_edges[k].i() - 1 == i && _edges[k].j() - 1 == j) {
-						_dist[i][j] = _edges[k].weight();
-						_dist[j][i] = _edges[k].weight();
+				for (Route r : _edges) {
+					if (r.i() - 1 == i && r.j() - 1 == j) {
+						_dist[i][j] = r.weight();
+						_dist[j][i] = r.weight();
 					}
 				}
 
