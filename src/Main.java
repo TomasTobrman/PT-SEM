@@ -18,7 +18,7 @@ class Main {
 	public static Graph graph;
 
 	public static TransportType[] transportTypes;
-	public static Queue<Task> tasks;
+	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
