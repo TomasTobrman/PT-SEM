@@ -1,4 +1,7 @@
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
@@ -15,7 +18,7 @@ class Main {
 	public static Graph graph;
 
 	public static TransportType[] transportTypes;
-	public static Queue<Task> tasks;
+	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -23,31 +26,82 @@ class Main {
 			System.exit(1);
 		}
 
-		create(args[0]);
-		// print_all();
+		createAll(args[0]);
+
+		while (!tasks.isEmpty()) {
+			processTask(tasks.poll());
+		}
 	}
 
-	static boolean process_next_task() {
-		if (tasks.isEmpty()) {
-			System.out.println("All tasks were processed");
+	static Storage getNearestStorage(int from) {
+		double min_dist = graph.INF, cur_dist;
+		double min_dijk = graph.INF, cur_dijk;
+		int near_i = 1;
+		for (int i = 1; i <= nStorage; i++) {
+			cur_dist = graph.getNode(i).dist_sq(graph.getNode(from));
+			if (cur_dist > min_dist)
+				continue;
+
+			// air distance is for now shortest
+			min_dist = cur_dist;
+
+			// can calculate dijkstra
+			cur_dijk = graph.dijkstra(i, from)[nStorage + nCustomers];
+
+			if (cur_dijk > min_dijk)
+				continue;
+
+			// graph distance is for now shortest
+			min_dijk = cur_dijk;
+			near_i = i;
+			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
+			// j, near_i, min_dijk, min_dist));
+		}
+		return (Storage) graph.getNode(near_i);
+	}
+
+	static double[] getShortestPath(int from, int to) {
+		return graph.dijkstra(from, to);
+	}
+
+	static boolean processTask(Task task) {
+		if (task == null)
+			return false;
+
+		if (task.inProgress()) {
+			task.end();
+			return true;
+		}
+
+		task.start(task.timeStart);
+
+		int iCustomer = task.iCustomer + nStorage;
+		Customer customer = (Customer) graph.getNode(iCustomer);
+		Storage storage = getNearestStorage(iCustomer);
+		int iStorage = storage.i;
+
+		double[] path = getShortestPath(iStorage, iCustomer);
+		double distance = path[nStorage + nCustomers];
+
+		Transport transport = storage.getStoredTransport(distance * 2);
+
+		int ti = 0;
+		while (transport == null || (transport.type.distance < distance * 2 && ti < 100)) {
+			transport = new Transport(getRandomTransportType());
+		}
+
+		if (ti >= 100) {
+			System.err.println("[ERR] No suitable transport for the task");
 			return false;
 		}
 
-		Task task = tasks.poll();
-
-		int ic = task.iCustomer;
-		/*
-		 * TODO: implement
-		 * - get path to nearest storage
-		 * - check if storage has available transport
-		 * ? send stored transport
-		 * : generate new transport
-		 */
+		task.process(task.timeStart, transport, storage, customer, distance);
+		tasks.offer(task);
 
 		return true;
 	}
 
-	static TransportType get_random_transport_type() {
+	static TransportType getRandomTransportType() {
 		Random r = new Random();
 		double rn = r.nextDouble(), d = 0;
 		for (TransportType tt : transportTypes) {
@@ -59,17 +113,13 @@ class Main {
 		return null;
 	}
 
-	static Transport generate_new_transport() {
-		return new Transport(get_random_transport_type());
-	}
-
-	static void print_all() {
+	static void printAll() {
 		System.out.println(graph);
 		System.out.println(Arrays.toString(transportTypes));
 		System.out.println(tasks);
 	}
 
-	static void create(String filepath) {
+	static void createAll(String filepath) {
 		parser = new Parser();
 		parser.parse_file(filepath);
 
@@ -80,9 +130,9 @@ class Main {
 				storage[i] = new Storage(i + 1,
 						parser.nextNumber(),
 						parser.nextNumber(),
-						parser.nextNumber(),
-						parser.nextNumber(),
-						parser.nextNumber());
+						(int) parser.nextNumber(),
+						(int) parser.nextNumber(),
+						(int) parser.nextNumber());
 			}
 
 			nCustomers = (int) parser.nextNumber();
@@ -102,9 +152,7 @@ class Main {
 			for (int t = 0; t < nRoutes; t++) {
 				int _i = (int) parser.nextNumber();
 				int _j = (int) parser.nextNumber();
-				double x = nodes[_i - 1].x() - nodes[_j - 1].x();
-				double y = nodes[_i - 1].y() - nodes[_j - 1].y();
-				routes[t] = new Route(_i, _j, (x * x) + (y * y));
+				routes[t] = new Route(_i, _j, nodes[_i - 1].dist(nodes[_j - 1]));
 			}
 
 			graph = new Graph(nodes, routes);
@@ -127,16 +175,21 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
+		tasks = new PriorityQueue<Task>(nTasks);
 		// tasks = new LinkedList<Task>();
-		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
-			return a.timeStart - b.timeStart;
-		});
-		for (int i = 0; i < nTasks; i++) {
-			tasks.add(new Task(i + 1,
+		for (int i = 0, time = 0; i < nTasks; i++) {
+			time = (int) parser.nextNumber();
+			Task t = new Task(i + 1, time,
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
-					(int) parser.nextNumber(),
-					(int) parser.nextNumber()));
+					(int) parser.nextNumber());
+			tasks.offer(t);
+			// add_event(time, (args) -> {
+			// if (args.length < 1)
+			// return;
+			// if (args[0] instanceof Task)
+			// process_task((Task) args[0]);
+			// });
 		}
 	}
 }
