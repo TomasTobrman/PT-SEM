@@ -52,7 +52,7 @@ public class Task implements Comparable<Task> {
 	}
 
 	public int compareTo(Task o) {
-		return _process_time - o._process_time;
+		return _process_time - o._process_time == 0 ? id - o.id : _process_time - o._process_time;
 	}
 
 	@Override
