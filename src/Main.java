@@ -16,6 +16,7 @@ class Main {
 
 	public static TransportType[] transportTypes;
 	public static Queue<Task> tasks;
+	public static Queue<Transport> onTheWay;
 
 	public static void main(String[] args) {
 		if (args.length < 1) {
@@ -70,21 +71,23 @@ class Main {
 			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
 			// j, near_i, min_dijk, min_dist));
 		}
-		Storage s = (Storage) graph.getNode(near_i);
-		Transport t = s.get_stored_transport(min_dijk * 2); // to and from
-		if (t == null) {
+		Storage storage = (Storage) graph.getNode(near_i);
+		Transport transport = storage.get_stored_transport(min_dijk * 2); // to and from
+		if (transport == null) {
 			int i = 0;
 			do {
-				t = generate_new_transport();
+				transport = generate_new_transport();
 				i++;
-			} while (i < 100 && t.type.distance < min_dijk * 2);
+			} while (i < 100 && transport.type.distance < min_dijk * 2);
 			if (i >= 100) {
 				System.err.println("[ERR] No suitable transport for the task");
 				return false;
 			}
 		}
 
-		s.send_transport(task.timeStart, t, task.cargo);
+		if (storage.send_transport(task.timeStart, transport, task.cargo)) {
+			onTheWay.offer(transport);
+		}
 
 		return true;
 	}
@@ -114,6 +117,9 @@ class Main {
 	static void create(String filepath) {
 		parser = new Parser();
 		parser.parse_file(filepath);
+
+		onTheWay = new PriorityQueue<Transport>(
+				(a, b) -> (int) (a.time_to_destination() - b.time_to_destination()));
 
 		{
 			nStorage = (int) parser.nextNumber();
