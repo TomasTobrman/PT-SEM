@@ -12,6 +12,7 @@ out/
 # User Files
 logs/
 data/
+doc/javadoc/
 cache/
 .clang-format
 

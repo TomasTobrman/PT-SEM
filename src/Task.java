@@ -1,16 +1,40 @@
+/**
+ * Tříra {@link Task} představuje požadavek od zákazníka {@link Customer} o
+ * náklad
+ * 
+ * @author Tomáš Tobrman, Ondřej Šimek
+ */
 public class Task implements Comparable<Task> {
-	public final int timeStart; /* t_z */
-	public final int iCustomer; /* z_p */
-	public final int cargo; /* k_p */
-	public final int timeEnd; /* t_p */
+	/** Počáteční čas ke zpracování požadavku (t_z) */
+	public final int timeStart;
+	/** Identifikační číslo zákazníka {@link Customer} zadávající požadavek (z_p) */
+	public final int iCustomer;
+	/** Počet jednotek nákladu (k_p) */
+	public final int cargo;
+	/** Lhůta pro vykonání požadavku (t_p) */
+	public final int timeEnd;
+	/** Identifikační číslo požadavku */
 	public final int id;
 
+	/** Stav zpracování požadavku */
 	private boolean _inProgress = false;
 
+	/** Identifikační číslo skladu {@link Storage}, který bude poskytovat náklad */
 	private int _iStorage;
+	/** Plánovaný čas zpracování požadavku */
 	private int _process_time;
+	/** Transportní vozidlo pro vykonání požadavku */
 	private Transport _transport;
 
+	/**
+	 * Vytvoří instanci požadavku
+	 * 
+	 * @param id        identifikační číslo požadavku
+	 * @param timeStart počáteční čas ke zpracování požadavku
+	 * @param iCustomer identifikační číslo zákazníka {@link Customer}
+	 * @param cargo     počet jednotek nákladu
+	 * @param timeEnd   lhůta pro vykonání požadavku
+	 */
 	public Task(int id, int timeStart, int iCustomer, int cargo, int timeEnd) {
 		this.id = id;
 		this.timeStart = timeStart;
@@ -20,6 +44,11 @@ public class Task implements Comparable<Task> {
 
 	}
 
+	/**
+	 * Označí požadavek jako připravený ke zpracování
+	 *
+	 * @param time čas počátku zpracování požadavku
+	 */
 	public void start(int time) {
 		_process_time = time;
 		System.out.println(String.format(
@@ -27,6 +56,15 @@ public class Task implements Comparable<Task> {
 				_process_time, id, iCustomer, cargo, timeStart + timeEnd));
 	}
 
+	/**
+	 * Označí požadavek jako vykonávaný
+	 *
+	 * @param time      čas počátku zpracování požadavku
+	 * @param transport transportační vozidlo vykonávající požadavek
+	 * @param storage   sklad vykonávající požadavek
+	 * @param customer  zákazník podávající požadavek
+	 * @param distance  vzdálenost skladu od zákazníka
+	 */
 	public void process(int time, Transport transport, Storage storage, Customer customer, double distance) {
 		int time_offset = storage.loadTransport(time, transport, cargo);
 		_iStorage = storage.i;
@@ -35,6 +73,9 @@ public class Task implements Comparable<Task> {
 		_transport = transport;
 	}
 
+	/**
+	 * Označí požadavek jako vykonaný
+	 */
 	public void end() {
 		_inProgress = false;
 		System.out.println(String.format(
@@ -47,6 +88,12 @@ public class Task implements Comparable<Task> {
 				timeEnd - _process_time));
 	}
 
+	/**
+	 * Stav vykonávání požadavku
+	 * 
+	 * @return true, zda požadavek je vykonávaný,
+	 *         false, pokud ještě vykonávaný není
+	 */
 	public boolean inProgress() {
 		return _inProgress;
 	}

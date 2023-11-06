@@ -9,15 +9,32 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
 
-/** https://dzone.com/articles/using-memory-mapped-file-huge */
+/**
+ * Velká matice ukládaná do souboru
+ * 
+ * @author https://dzone.com/articles/using-memory-mapped-file-huge
+ */
 // TODO: cleanup + reimplement to own solution
 public class CachedMatrix implements Closeable {
+	/** Velikost mapované části souboru */
 	private static final int MAPPING_SIZE = 1 << 30;
+	/** Soubor s náhodným přístupem */
 	private final RandomAccessFile raf;
+	/** Šířka matice */
 	private final int width;
+	/** Výška matice */
 	private final int height;
-	private final List<MappedByteBuffer> mappings = new ArrayList();
+	/** Seznam mapovaných částí souboru */
+	private final List<MappedByteBuffer> mappings = new ArrayList<>();
 
+	/**
+	 * Vytvoří matici
+	 * 
+	 * @param filename cesta k souboru matice
+	 * @param width    šířka matice
+	 * @param height   výška matice
+	 * @throws IOException výjimka při otevření souboru
+	 */
 	public CachedMatrix(String filename, int width, int height) throws IOException {
 		this.raf = new RandomAccessFile(filename, "rw");
 		try {
@@ -34,18 +51,42 @@ public class CachedMatrix implements Closeable {
 		}
 	}
 
+	/**
+	 * Spočte lineární pozici v souboru podle dvourozměrných souřadnic
+	 *
+	 * @param x horizontální index
+	 * @param y vertikální index
+	 * @return pozice v souboru
+	 */
 	protected long position(int x, int y) {
 		return (long) y * width + x;
 	}
 
+	/**
+	 * Poskytne šířku matice
+	 * 
+	 * @return šířka matice
+	 */
 	public int width() {
 		return width;
 	}
 
+	/**
+	 * Poskytne výšku matice
+	 * 
+	 * @return výška matice
+	 */
 	public int height() {
 		return height;
 	}
 
+	/**
+	 * Poskytne hodnotu v matici na pozici {x, y}
+	 * 
+	 * @param x horizontální index
+	 * @param y vertikální index
+	 * @return hodnota v matici
+	 */
 	public double get(int x, int y) {
 		assert x >= 0 && x < width;
 		assert y >= 0 && y < height;
@@ -55,6 +96,13 @@ public class CachedMatrix implements Closeable {
 		return mappings.get(mapN).getDouble(offN);
 	}
 
+	/**
+	 * Nastaví hodnotu v matici na pozici {x, y}
+	 * 
+	 * @param x horizontální index
+	 * @param y vertikální index
+	 * @param d hodnota
+	 */
 	public void set(int x, int y, double d) {
 		assert x >= 0 && x < width;
 		assert y >= 0 && y < height;
@@ -64,12 +112,18 @@ public class CachedMatrix implements Closeable {
 		mappings.get(mapN).putDouble(offN, d);
 	}
 
+	/**
+	 * Uzavře otevřený soubor a vyčistí paměť
+	 * 
+	 * @throws IOException výjimka při uzavírání souboru
+	 */
 	public void close() throws IOException {
 		for (MappedByteBuffer mapping : mappings)
 			clean(mapping);
 		raf.close();
 	}
 
+	/** Reflexe čistící metody */
 	static final Method cleanMethod;
 	static {
 		try {
@@ -90,16 +144,23 @@ public class CachedMatrix implements Closeable {
 		}
 	}
 
+	/**
+	 * Vyčištění mapovaných částí souboru z paměti
+	 * 
+	 * @param mapping mapovaná část souboru
+	 */
 	private void clean(MappedByteBuffer mapping) {
-		if (mapping == null)
-			return;
-		Object bufferCleaner = ((sun.nio.ch.DirectBuffer) mapping).cleaner();
-		try {
-			if (bufferCleaner != null) {
-				cleanMethod.invoke(bufferCleaner);
-			}
-		} catch (InvocationTargetException | IllegalAccessException e) {
-			throw new Error(e);
-		}
+		/*
+		 * if (mapping == null)
+		 * return;
+		 * Object bufferCleaner = ((sun.nio.ch.DirectBuffer) mapping).cleaner();
+		 * try {
+		 * if (bufferCleaner != null) {
+		 * cleanMethod.invoke(bufferCleaner);
+		 * }
+		 * } catch (InvocationTargetException | IllegalAccessException e) {
+		 * throw new Error(e);
+		 * }
+		 */
 	}
 }

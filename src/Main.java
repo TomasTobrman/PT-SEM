@@ -1,25 +1,44 @@
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
 
+/**
+ * Program dostává v souboru zadané informace o skladech a zákaznících, cesty
+ * mezi nimi, druhy transportačních vozidel, a seznam požadavků zákazníků o
+ * náklad ze skladů.
+ * Hlavní třída programu.
+ *
+ * @author Tomáš Tobrman, Ondřej Šimek
+ */
 class Main {
-	public static int nStorage = 0; /* S */
-	public static int nCustomers = 0; /* Z */
-	public static int nRoutes = 0; /* C */
-	public static int nTypes = 0; /* D */
-	public static int nTasks = 0; /* P */
+	/** Počet skladů (S) */
+	public static int nStorage = 0;
+	/** Počet zákazníků (Z) */
+	public static int nCustomers = 0;
+	/** Počet cest (C) */
+	public static int nRoutes = 0;
+	/** Počet druhů vozidel (D) */
+	public static int nTypes = 0;
+	/** Počet požadavků (P) */
+	public static int nTasks = 0;
+	/** Velikost grafu */
 	public static int graphSize = 0;
 
+	/** Třída {@link Parser} pro vytažení informací ze vstupního souboru */
 	public static Parser parser;
+	/** Graf mapy */
 	public static Graph graph;
 
+	/** Druhy transportačních vozidel */
 	public static TransportType[] transportTypes;
+	/** Fronta požadavků */
 	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
 
+	/**
+	 * Výchozí bod programu
+	 * 
+	 * @param args vstupní argumenty
+	 */
 	public static void main(String[] args) {
 		if (args.length < 1) {
 			System.err.println("[ERR] Missing Arguments: <filepath>");
@@ -33,6 +52,13 @@ class Main {
 		}
 	}
 
+	/**
+	 * Zpracování požadavku
+	 *
+	 * @param task požadavek ke zpracování
+	 * @return true, zda byl požadavek v pořádku zpracován,
+	 *         jinak false
+	 */
 	static boolean processTask(Task task) {
 		if (task == null)
 			return false;
@@ -92,6 +118,11 @@ class Main {
 		return true;
 	}
 
+	/**
+	 * Náhodně vybere druh transportačního vozidla
+	 *
+	 * @return druh vozidla
+	 */
 	static TransportType getRandomTransportType() {
 		Random r = new Random();
 		double rn = r.nextDouble(), d = 0;
@@ -104,12 +135,11 @@ class Main {
 		return null;
 	}
 
-	static void printAll() {
-		System.out.println(graph);
-		System.out.println(Arrays.toString(transportTypes));
-		System.out.println(tasks);
-	}
-
+	/**
+	 * Vytvoří všechny instance potřebné ke zpracování úlohy programu
+	 *
+	 * @param filepath cesta ke vstupnímu souboru
+	 */
 	static void createAll(String filepath) {
 		parser = new Parser();
 		parser.parse_file(filepath);
