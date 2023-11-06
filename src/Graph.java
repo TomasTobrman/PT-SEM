@@ -2,41 +2,83 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.PriorityQueue;
 
+/**
+ * Graf mapy
+ *
+ * @author Ondřej Šimek
+ */
 public class Graph {
+	/** Nejvyšší hodnota Double */
 	public final double INF = Double.POSITIVE_INFINITY;
+	/** Cesta k souboru výstupu algoritmu Floyd-Washall */
 	public final String FILE_PATH = "cache/fw.out";
 
+	/** Uzly grafu */
 	private Node[] _nodes;
+	/** Hrany grafu */
 	private Route[] _edges;
-
+	/** Matice vzdáleností (ukládána v paměti) */
 	private double[][] _dist = new double[0][0];
-
+	/** Matice vzdáleností (ukládána na disk) */
 	private CachedMatrix _matrix;
 
+	/**
+	 * Vytvoří graf
+	 * 
+	 * @param nodes uzly grafu
+	 * @param edges hrany grafu
+	 */
 	public Graph(Node[] nodes, Route[] edges) {
 		_nodes = nodes;
 		_edges = edges;
 	}
 
-	/*
-	 * TODO: incorporate RandomAccessFile
-	 * TODO: store symmetric matrix n(n-1)/2
-	 * --> `#define A(i,j, dim) ((i <= j)?matA[i*dim + j]:matA[j*dim + i])`
+	/**
+	 * Předá uzel grafu na indexu i
+	 *
+	 * @param i index uzlu
+	 * @return uzel s indexem i
 	 */
-
 	public Node getNode(int i) {
+		if (i < 1 || i > _nodes.length)
+			return null;
 		return _nodes[i - 1];
 	}
 
+	/**
+	 * Předá hranu grafu na indexu i
+	 *
+	 * @param i index hrany
+	 * @return hrana s indexem i
+	 */
 	public Route getRoute(int i) {
+		if (i < 1 || i > _edges.length)
+			return null;
 		return _edges[i - 1];
 	}
 
+	/**
+	 * Floyd-Warshall algoritmus ukládaný na disk
+	 *
+	 * @return true, zda algoritmus prošel bez chyby,
+	 *         jinak false
+	 */
 	public boolean floydwarshall_cached() {
 		return floydwarshall_cached(false);
 	}
 
+	/**
+	 * Floyd-Warshall algoritmus ukládaný na disk
+	 *
+	 * @param regenerate zda chceme přegenerovat výstup algoritmu
+	 * @return true, zda algoritmus prošel bez chyby,
+	 *         jinak fase
+	 */
 	public boolean floydwarshall_cached(boolean regenerate) {
+		/*
+		 * TODO: store symmetric matrix n(n-1)/2
+		 * --> `#define A(i,j, dim) ((i <= j)?matA[i*dim + j]:matA[j*dim + i])`
+		 */
 		if (!regenerate && _matrix != null) {
 			System.err.println("[WARN] fw algorithm was already run: returning false");
 			return false;
@@ -82,6 +124,9 @@ public class Graph {
 		return true;
 	}
 
+	/**
+	 * Floyd-Warshall Algoritmus ukládaný do paměti
+	 */
 	public void floydwarshall() {
 		_dist = new double[_nodes.length][_nodes.length];
 
@@ -113,6 +158,13 @@ public class Graph {
 		}
 	}
 
+	/**
+	 * Dijkstra Algoritmus pro hledání nejkratší cesty v grafu
+	 *
+	 * @param i počátek cesty
+	 * @param j cíl cesty
+	 * @return pole cesty od počátku do cíle
+	 */
 	public double[] dijkstra(int i, int j) {
 		double[] dist = new double[_nodes.length];
 		double[] before = new double[_nodes.length + 1];

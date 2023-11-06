@@ -1,17 +1,34 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.LinkedList;
 import java.util.Queue;
 
+/**
+ * Vyjme potřebné informace ze vstupního souboru
+ *
+ * @author Tomáš Tobrman
+ */
 public class Parser {
-	/** Character indicating start of a comment */
+	/** Znak určující začátek komentáře */
 	public static final char COMMENT_START_CHAR = '\u2744';
-	/** Character indicating end of a comment */
+	/** Znak určující konec komentáře */
 	public static final char COMMENT_END_CHAR = '\u26CF';
 
+	/**
+	 * Prázdný konstruktor, vytvoří instanci třídy
+	 */
+	public Parser() {
+	}
+
+	/**
+	 * Přeskakuje komentáře ve vstupním souboru
+	 * 
+	 * @param bf      instance třídy {@link BufferedReader}
+	 * @param start_c čtený počáteční znak
+	 * @return čtený znak po komentáři
+	 * @throws IOException výjimka při čtení znaku
+	 */
 	private static int parseCharacter(BufferedReader bf, int start_c) throws IOException {
 		int c = start_c;
 		int n_comment = c == COMMENT_START_CHAR ? 1 : 0;
@@ -28,6 +45,13 @@ public class Parser {
 
 	}
 
+	/**
+	 * Převede řetězec na číselnou hodnotu
+	 * 
+	 * @param s vstupní řetězec
+	 * @return číselnou hodnotu v řetězci,
+	 *         nebo {@link Double.NaN}, pokud hodnota v řetězci není platným číslem
+	 */
 	private static double parseNumber(String s) {
 		double result;
 		try {
@@ -38,6 +62,14 @@ public class Parser {
 		return result;
 	}
 
+	/**
+	 * Tvoří řetězec jednoho slova ze vstupu znaků
+	 *
+	 * @param bf      instance třídy {@link BufferedReader}
+	 * @param start_c čtený počáteční znak
+	 * @return vytvořený řetězec
+	 * @throws IOException
+	 */
 	private static String parseString(BufferedReader bf, int start_c) throws IOException {
 		String str = "";
 		int c = start_c;
@@ -49,18 +81,20 @@ public class Parser {
 		return str.trim();
 	}
 
+	/** Fronta čísel */
 	private Queue<Double> _dataNumbers;
 
+	/** Fronta řetězců */
 	private Queue<String> _dataLabels;
 
 	/**
-	 * Parse a file into String labels and Double numbers.
+	 * Tvoří ze vstupního souboru fronty číselných hodnot a řetězců
 	 *
-	 * @param filepath String path to a file
-	 * @return 0 success,
-	 *         1 error
+	 * @param filepath cesta ke vstupnímu souboru
+	 * @return true, pokud se operace podařila,
+	 *         jinak false
 	 */
-	public int parse_file(String filepath) {
+	public boolean parse_file(String filepath) {
 		_dataNumbers = new LinkedList<Double>();
 		_dataLabels = new LinkedList<String>();
 
@@ -89,24 +123,44 @@ public class Parser {
 
 		} catch (IOException e) {
 			System.err.println(e.getMessage());
-			return 1;
+			return false;
 		}
 
-		return 0;
+		return true;
 	}
 
+	/**
+	 * Poskytne další číslo ve frontě
+	 * 
+	 * @return číslo
+	 */
 	public double nextNumber() {
 		return _dataNumbers.poll();
 	}
 
+	/**
+	 * Poskytne další řetězec ve frontě
+	 * 
+	 * @return řetězec
+	 */
 	public String nextLabel() {
 		return _dataLabels.poll();
 	}
 
+	/**
+	 * Velikost číselné fronty
+	 *
+	 * @return počet číselných hodnot
+	 */
 	public int getSizeNumbers() {
 		return _dataNumbers.size();
 	}
 
+	/**
+	 * Velikost řetězcové fronty
+	 * 
+	 * @return počet řetězců
+	 */
 	public int getSizeLabels() {
 		return _dataLabels.size();
 	}
