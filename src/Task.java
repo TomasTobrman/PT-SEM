@@ -5,6 +5,21 @@
  * @author Tomáš Tobrman, Ondřej Šimek
  */
 public class Task implements Comparable<Task> {
+
+	/** Stav požadavku */
+	public enum State {
+		/** Požadavek nezažal být zpracován */
+		NOT_STARTED,
+		/** Požadavek čeká na vyslání */
+		WAITING,
+		/** Požadavek je zpracováván */
+		IN_PROGRESS,
+		/** Požadavek vrací vozidlo na sklad */
+		RETURNING,
+		/** Požadavek je zpracován */
+		DONE
+	};
+
 	/** Počáteční čas ke zpracování požadavku (t_z) */
 	public final int timeStart;
 	/** Identifikační číslo zákazníka {@link Customer} zadávající požadavek (z_p) */
@@ -16,8 +31,8 @@ public class Task implements Comparable<Task> {
 	/** Identifikační číslo požadavku */
 	public final int id;
 
-	/** Stav zpracování požadavku */
-	private boolean _inProgress = false;
+	/** Stav požadavku */
+	private State _state = State.NOT_STARTED;
 
 	/** Identifikační číslo skladu {@link Storage}, který bude poskytovat náklad */
 	private int _iStorage;
@@ -25,6 +40,8 @@ public class Task implements Comparable<Task> {
 	private int _process_time;
 	/** Transportní vozidlo pro vykonání požadavku */
 	private Transport _transport;
+	/** Vzdálenost skladu a zákazníka */
+	private double _distance;
 
 	/**
 	 * Vytvoří instanci požadavku
@@ -41,7 +58,7 @@ public class Task implements Comparable<Task> {
 		this.iCustomer = iCustomer;
 		this.cargo = cargo;
 		this.timeEnd = timeEnd;
-
+		_state = State.NOT_STARTED;
 	}
 
 	/**
@@ -54,6 +71,7 @@ public class Task implements Comparable<Task> {
 		System.out.println(String.format(
 				"Cas: %d, Pozadavek: %d, Zakaznik: %d, Pocet pytlu: %d, Deadline: %d",
 				_process_time, id, iCustomer, cargo, timeStart + timeEnd));
+		_state = State.WAITING;
 	}
 
 	/**
@@ -69,33 +87,80 @@ public class Task implements Comparable<Task> {
 		int time_offset = storage.loadTransport(time, transport, cargo);
 		_iStorage = storage.i;
 		_process_time = time + time_offset + (int) Math.ceil(distance / transport.type.speed);
-		_inProgress = true;
+		_distance = distance;
 		_transport = transport;
+		_state = State.IN_PROGRESS;
 	}
 
 	/**
 	 * Označí požadavek jako vykonaný
+	 *
+	 * @param time čas příjmutí požadavku zákazníkem
 	 */
-	public void end() {
-		_inProgress = false;
+	public void recieved(int time) {
 		System.out.println(String.format(
 				"Cas: %d, Kolecko: %d, Zakaznik: %d, Vylozeno pytlu: %d, Vylozeno v: %d, Casova rezerva: %d",
-				_process_time,
+				time,
 				_transport.id,
 				iCustomer,
-				cargo,
+				_transport.cargo(),
 				_process_time,
 				timeEnd - _process_time));
+		_transport.send(time, _distance);
+		_process_time = _transport.time_of_arival();
+		_state = State.RETURNING;
 	}
 
 	/**
-	 * Stav vykonávání požadavku
+	 * Ukončení požadavku
 	 * 
-	 * @return true, zda požadavek je vykonávaný,
-	 *         false, pokud ještě vykonávaný není
+	 * @param time čas dokončení požadavku
+	 * @return využité transportační vozidlo
 	 */
-	public boolean inProgress() {
-		return _inProgress;
+	public Transport returned(int time) {
+		System.out.println(String.format(
+				"Cas: %d, Kolecko: %d, Navrat do skladu: %d",
+				time,
+				_transport.id,
+				_iStorage));
+		_state = State.DONE;
+		return _transport;
+	}
+
+	/**
+	 * Stav požadavku
+	 * 
+	 * @return stav požadavku
+	 */
+	public State state() {
+		return _state;
+	}
+
+	/**
+	 * Poskytne využité vozidlo
+	 * 
+	 * @return využité transportační vozidlo
+	 */
+	public Transport transport() {
+		return _transport;
+	}
+
+	/**
+	 * Poskytne čas, ve který je požadavek spracováván
+	 * 
+	 * @return čas spracovávání
+	 */
+	public int time() {
+		return _process_time;
+	}
+
+	/**
+	 * Poskytne index skladu, ze kterého byl požadavek vyslán
+	 * 
+	 * @return index skladu
+	 */
+	public int iStorage() {
+		return _iStorage;
 	}
 
 	public int compareTo(Task o) {

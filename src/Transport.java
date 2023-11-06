@@ -74,6 +74,16 @@ public class Transport {
 	}
 
 	/**
+	 * Vyslání vozidla znovu
+	 * 
+	 * @param time     čas vyslání vozidla
+	 * @param distance vzdálenost destinace
+	 */
+	public void send(int time, double distance) {
+		send(time, distance, _loadUnloadTime);
+	}
+
+	/**
 	 * Vyslání vozidla
 	 * 
 	 * @param time           čas vyslání vozidla
