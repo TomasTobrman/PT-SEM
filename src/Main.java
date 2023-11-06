@@ -63,59 +63,72 @@ class Main {
 		if (task == null)
 			return false;
 
-		if (task.inProgress()) {
-			task.end();
+		if (task.state() == Task.State.NOT_STARTED) {
+			task.start(task.timeStart);
+			tasks.offer(task);
 			return true;
 		}
 
-		task.start(task.timeStart);
-
-		int iCustomer = task.iCustomer + nStorage;
-		Customer customer = (Customer) graph.getNode(iCustomer);
-		double[] path = null, min_path = null;
-
-		// dijkstra
-		double min_dist = graph.INF, cur_dist;
-		double min_dijk = graph.INF, cur_dijk;
-		int near_i = 1;
-		for (int i = 1; i <= nStorage; i++) {
-			cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
-			if (cur_dist > min_dist)
-				continue;
-
-			// air distance is for now shortest
-			min_dist = cur_dist;
-
-			// can calculate dijkstra
-			path = graph.dijkstra(i, iCustomer);
-			cur_dijk = path[nStorage + nCustomers];
-
-			if (cur_dijk > min_dijk)
-				continue;
-
-			// graph distance is for now shortest
-			min_path = path;
-			min_dijk = cur_dijk;
-			near_i = i;
-		}
-		Storage storage = (Storage) graph.getNode(near_i);
-		Transport transport = storage.getStoredTransport(min_dijk * 2);
-
-		int ti = 0;
-		while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
-			transport = new Transport(getRandomTransportType());
-			ti++;
+		if (task.state() == Task.State.IN_PROGRESS) {
+			task.recieved(task.time());
+			tasks.offer(task);
+			return true;
 		}
 
-		if (ti >= 100) {
-			System.err.println("[ERR] No suitable transport for the task");
-			return false;
+		if (task.state() == Task.State.RETURNING) {
+			((Storage) graph.getNode(task.iStorage())).storeTransport(task.returned(task.time()));
+			return true;
 		}
 
-		task.process(task.timeStart, transport, storage, customer, min_dijk);
-		tasks.offer(task);
+		if (task.state() == Task.State.WAITING) {
+			int iCustomer = task.iCustomer + nStorage;
+			Customer customer = (Customer) graph.getNode(iCustomer);
+			double[] path = null, min_path = null;
 
-		return true;
+			// dijkstra
+			double min_dist = graph.INF, cur_dist;
+			double min_dijk = graph.INF, cur_dijk;
+			int near_i = 1;
+			for (int i = 1; i <= nStorage; i++) {
+				cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
+				if (cur_dist > min_dist)
+					continue;
+
+				// air distance is for now shortest
+				min_dist = cur_dist;
+
+				// can calculate dijkstra
+				path = graph.dijkstra(i, iCustomer);
+				cur_dijk = path[nStorage + nCustomers];
+
+				if (cur_dijk > min_dijk)
+					continue;
+
+				// graph distance is for now shortest
+				min_path = path;
+				min_dijk = cur_dijk;
+				near_i = i;
+			}
+			Storage storage = (Storage) graph.getNode(near_i);
+			Transport transport = storage.getStoredTransport(min_dijk * 2);
+
+			int ti = 0;
+			while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
+				transport = new Transport(getRandomTransportType());
+				ti++;
+			}
+
+			if (ti >= 100) {
+				System.err.println("[ERR] No suitable transport for the task");
+				return false;
+			}
+
+			task.process(task.timeStart, transport, storage, customer, min_dijk);
+			tasks.offer(task);
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
