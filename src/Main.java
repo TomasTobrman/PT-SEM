@@ -88,8 +88,11 @@ class Main {
 			// dijkstra
 			double min_dist = graph.INF, cur_dist;
 			double min_dijk = graph.INF, cur_dijk;
-			int near_i = 1;
+			int near_i = 0;
 			for (int i = 1; i <= nStorage; i++) {
+				if (((Storage) graph.getNode(i)).max_stock < task.cargo)
+					continue;
+
 				cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
 				if (cur_dist > min_dist)
 					continue;
@@ -109,6 +112,12 @@ class Main {
 				min_dijk = cur_dijk;
 				near_i = i;
 			}
+
+			if (near_i == 0) {
+				System.err.println("[ERR] No suitable storage");
+				return false;
+			}
+
 			Storage storage = (Storage) graph.getNode(near_i);
 			Transport transport = storage.getStoredTransport(min_dijk * 2);
 

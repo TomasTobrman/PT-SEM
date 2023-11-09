@@ -11,9 +11,9 @@ public class Storage extends Node {
 	public final int restockTime;
 	/** Čas potřebný k naložení a vyložení transportačního vozidla (t_n) */
 	public final int loadUnloadTime;
-
 	/** Kapacita skladu (k_s) */
-	private int _max_stock;
+	public final int max_stock;
+
 	/** Zásoby skladu */
 	private int _stock;
 
@@ -38,7 +38,7 @@ public class Storage extends Node {
 			final int loadUnloadTime) {
 		super(id, posx, posy);
 
-		_max_stock = stock;
+		max_stock = stock;
 		_stock = stock;
 		this.restockTime = restockTime;
 		this.loadUnloadTime = loadUnloadTime;
