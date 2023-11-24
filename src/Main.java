@@ -2,6 +2,7 @@ import java.util.Arrays;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
+import java.util.Stack;
 
 class Main {
 	public static int nStorage = 0; /* S */
@@ -59,8 +60,20 @@ class Main {
 			// air distance is for now shortest
 			min_dist = cur_dist;
 
+
+			Stack<Integer> stack = new Stack<>();
+			double[] way = new double[nStorage+nCustomers+1];
+			way =  graph.dijkstra(i, j);
+			int now = j;
+			while(now > 0){
+				if (now >= nStorage){
+					stack.push(now);
+				}
+				now =(int) way[now-1];
+			}
+			cur_dijk = way[nStorage+nCustomers];
 			// can calculate dijkstra
-			cur_dijk = graph.dijkstra(i, j);
+			//cur_dijk = graph.dijkstra(i, j);
 
 			if (cur_dijk > min_dijk)
 				continue;
