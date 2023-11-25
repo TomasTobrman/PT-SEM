@@ -1,57 +1,96 @@
-import java.util.ArrayList;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
+/**
+ * Uzel skladu
+ *
+ * @author Tomáš Tobrman, Ondřej Šimek
+ */
 public class Storage extends Node {
-	private int _restockTime; /* t_s */
-	private int _loadUnloadTime; /* t_n */
-	private int _stock; /* k_s */
+	/** Čas potřebný k naplnění skladu (t_s) */
+	public final int restockTime;
+	/** Čas potřebný k naložení a vyložení transportačního vozidla (t_n) */
+	public final int loadUnloadTime;
 
+	/** Kapacita skladu (k_s) */
+	private int _max_stock;
+	/** Zásoby skladu */
+	private int _stock;
+
+	/** Skladovaná transportační vozidla */
 	private Queue<Transport> _storedTransport;
 
-	public Storage(int id, double posx, double posy, int stock, int restockTime, int loadUnloadTime) {
+	/**
+	 * Vytvoří uzel typu Sklad
+	 *
+	 * @param id             index uzlu skladu
+	 * @param posx           horizontální pozice
+	 * @param posy           vertikální pozice
+	 * @param stock          zásoby skladu
+	 * @param restockTime    čas potřebný k naplnění skladu
+	 * @param loadUnloadTime čas potřebný k naložení a vyložení nákladu
+	 */
+	public Storage(final int id,
+			final double posx,
+			final double posy,
+			int stock,
+			final int restockTime,
+			final int loadUnloadTime) {
 		super(id, posx, posy);
 
+		_max_stock = stock;
 		_stock = stock;
-		_restockTime = restockTime;
-		_loadUnloadTime = loadUnloadTime;
+		this.restockTime = restockTime;
+		this.loadUnloadTime = loadUnloadTime;
 
-		// TODO: implement comparator
-		_storedTransport = new PriorityQueue<Transport>((a, b) -> (int) (0));
+		_storedTransport = new PriorityQueue<Transport>(
+				(a, b) -> (int) ((int) (b.distance_can_go() - a.distance_can_go())));
 	}
 
-	public Transport get_stored_transport(double distance) {
+	/**
+	 * Naloží transportační vozidlo nákladem
+	 * 
+	 * @param time      čas naložení nákladu
+	 * @param transport transportační vozidlo
+	 * @param cargo     počet jednotek nákladu
+	 * @return čas potřebný k naložení nákladu
+	 */
+	public int loadTransport(int time, Transport transport, int cargo) {
+		int time_offset = super.loadTransport(transport, cargo);
+
+		System.out.println(String.format(
+				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
+				time, transport.id, i, cargo, time + time_offset));
+
+		return time_offset;
+	}
+
+	/**
+	 * Poskytne uskladněné transportační vozidlo
+	 *
+	 * @param distance vzdálenost, kterou musí vozidlo být schopno překonat
+	 * @return {@link Transport} ze skladu,
+	 *         null, pokud vozidlo nedokáže překonat vzdálenost, nebo žádné vozidlo
+	 *         není ve skladu
+	 */
+	public Transport getStoredTransport(double distance) {
 		if (_storedTransport.isEmpty())
 			return null;
-
-		// check if transport can make the distance
-		// ? return transport in queue
-		// : return null
-		return _storedTransport.poll();
+		return _storedTransport.peek().distance_can_go() >= distance ? _storedTransport.poll() : null;
 	}
 
-	public void return_transport(Transport t) {
+	/**
+	 * Uskladní transportační vozidlo do skladu
+	 * 
+	 * @param t transportační vozidlo {@link Transport}
+	 */
+	public void storeTransport(Transport t) {
 		_storedTransport.offer(t);
-	}
-
-	// TODO: implement
-	public boolean send_transport(int time, Transport transport, int cargo) {
-		System.out.println(String.format("Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
-				time, transport.id, _i, cargo, time + (_loadUnloadTime * cargo)));
-		if (_stock - cargo < 0) {
-			System.out.println("cannot send transport: not enough stock");
-			return false;
-		}
-
-		_stock -= cargo;
-		transport.cargo(cargo);
-
-		return true;
 	}
 
 	@Override
 	public String toString() {
 		return String.format("{ %d, %.2f, %.2f, %.0f, %.2f, %.2f }",
-				_i, _x, _y, _stock, _restockTime, _loadUnloadTime);
+				i, x, y, _stock, restockTime, loadUnloadTime);
 	}
 }

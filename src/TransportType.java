@@ -1,18 +1,47 @@
 import java.util.Random;
 
+/**
+ * Informace o typu transportačního vozidla
+ * 
+ * @author Tomáš Tobrman, Ondřej Šimek
+ */
 public class TransportType {
+	/** Popisek */
 	public final String label;
-	public final double speedMin; /* v_min */
-	public final double speedMax; /* v_max */
-	public final double distMin; /* d_min */
-	public final double distMax; /* d_max */
-	public final double timeRepair; /* t_d */
-	public final int cargoMax; /* k_d */
-	public final double typeAmount; /* p_d */
+	/** Minimální rychlost (v_min) */
+	public final double speedMin;
+	/** Maximální rychlost (v_max) */
+	public final double speedMax;
+	/** Minimální dosažitelná vzdálenost (d_min) */
+	public final double distMin;
+	/** Maximální dosažitelná vzdálenost (d_max) */
+	public final double distMax;
+	/** Čas nutný pro opravy (t_d) */
+	public final double timeRepair;
+	/** Maximální kapacita (k_d) */
+	public final int cargoMax;
+	/** Procentuální zastoupení danného typu (p_d) */
+	public final double typeAmount;
+	/** Identifikační číslo */
 	public final int id;
+	/** Reálná rychlost */
 	public final double speed;
+	/** Reálná dosažitelná vzdálenost */
 	public final double distance;
 
+	/**
+	 * Vytvoří typ transportačního vozidla
+	 *
+	 * @param id         identifikační číslo
+	 * @param label      popisek
+	 * @param speedMin   minimální rychlost
+	 * @param speedMax   maximální rychlost
+	 * @param distMin    minimální dosažitelná vzdálenost
+	 * @param distMax    maximální dosažitelná vzdálenost
+	 * @param timeRepair čas nutný pro opravy
+	 * @param cargoMax   maximální kapacita
+	 * @param typeAmount procentuální zastoupení danného typu
+	 */
 	public TransportType(
 			final int id,
 			final String label,

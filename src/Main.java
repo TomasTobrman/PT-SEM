@@ -1,111 +1,168 @@
-import java.util.Arrays;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Stack;
 
+/**
+ * Program dostává v souboru zadané informace o skladech a zákaznících, cesty
+ * mezi nimi, druhy transportačních vozidel, a seznam požadavků zákazníků o
+ * náklad ze skladů.
+ * Hlavní třída programu.
+ *
+ * @author Tomáš Tobrman, Ondřej Šimek
+ */
 class Main {
-	public static int nStorage = 0; /* S */
-	public static int nCustomers = 0; /* Z */
-	public static int nRoutes = 0; /* C */
-	public static int nTypes = 0; /* D */
-	public static int nTasks = 0; /* P */
+	/** Počet skladů (S) */
+	public static int nStorage = 0;
+	/** Počet zákazníků (Z) */
+	public static int nCustomers = 0;
+	/** Počet cest (C) */
+	public static int nRoutes = 0;
+	/** Počet druhů vozidel (D) */
+	public static int nTypes = 0;
+	/** Počet požadavků (P) */
+	public static int nTasks = 0;
+	/** Velikost grafu */
 	public static int graphSize = 0;
 
+	/** Třída {@link Parser} pro vytažení informací ze vstupního souboru */
 	public static Parser parser;
+	/** Graf mapy */
 	public static Graph graph;
 
+	/** Druhy transportačních vozidel */
 	public static TransportType[] transportTypes;
-	public static Queue<Task> tasks;
-	public static Queue<Transport> onTheWay;
+	/** Fronta požadavků */
+	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
 
+	/**
+	 * Výchozí bod programu
+	 * 
+	 * @param args vstupní argumenty
+	 */
 	public static void main(String[] args) {
 		if (args.length < 1) {
 			System.err.println("[ERR] Missing Arguments: <filepath>");
 			System.exit(1);
 		}
 
-		create(args[0]);
-		// print_all();
-		// System.out.println(graph);
-		// for (int i = 0; i <= nTasks; i++)
-		process_next_task();
+		createAll(args[0]);
+
+		while (!tasks.isEmpty()) {
+			processTask(tasks.poll());
+		}
 	}
 
-	/*
-	 * TODO: implement
-	 * - store tasks being processed
+	/**
+	 * Zpracování požadavku
+	 *
+	 * @param task požadavek ke zpracování
+	 * @return true, zda byl požadavek v pořádku zpracován,
+	 *         jinak false
 	 */
-	static boolean process_next_task() {
-		if (tasks.isEmpty()) {
-			System.out.println("All tasks were processed");
+	static boolean processTask(Task task) {
+		if (task == null)
 			return false;
+
+		if (task.state() == Task.State.NOT_STARTED) {
+			task.start(task.timeStart);
+			tasks.offer(task);
+			return true;
 		}
 
-		Task task = tasks.poll();
+		// j, near_i, min_dijk, min_dist));
+		if (task.state() == Task.State.IN_PROGRESS) {
+			task.recieved(task.time());
+			tasks.offer(task);
+			return true;
+		}
 
-		System.out.println(String.format(
-				"Cas: %d, Pozadavek: %d, Zakaznik: %d, Pocet pytlu: %d, Deadline: %d",
-				task.timeStart, task.id, task.iCustomer, task.cargo, task.timeStart + task.timeEnd));
+		if (task.state() == Task.State.RETURNING) {
+			((Storage) graph.getNode(task.iStorage())).storeTransport(task.returned(task.time()));
+			return true;
+		}
 
+		if (task.state() == Task.State.WAITING) {
+			
+
+		
 		int j = task.iCustomer + nStorage;
-		double min_dist = graph.INF, cur_dist;
-		double min_dijk = graph.INF, cur_dijk;
-		int near_i = 1;
-		for (int i = 1; i <= nStorage; i++) {
-			cur_dist = graph.getNode(i).dist_sq(graph.getNode(j));
-			if (cur_dist > min_dist)
-				continue;
-
-			// air distance is for now shortest
-			min_dist = cur_dist;
+		
 
 
-			Stack<Integer> stack = new Stack<>();
-			double[] way = new double[nStorage+nCustomers+1];
-			way =  graph.dijkstra(i, j);
-			int now = j;
-			while(now > 0){
-				if (now >= nStorage){
-					stack.push(now);
+			
+
+			
+			
+			int iCustomer = task.iCustomer + nStorage;
+			Customer customer = (Customer) graph.getNode(iCustomer);
+			double[] path = null, min_path = null;
+
+			// dijkstra
+			double min_dist = graph.INF, cur_dist;
+			double min_dijk = graph.INF, cur_dijk;
+			int near_i = 1;
+			for (int i = 1; i <= nStorage; i++) {
+				cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
+				if (cur_dist > min_dist)
+					continue;
+
+				// air distance is for now shortest
+				min_dist = cur_dist;
+
+				// can calculate dijkstra
+				Stack<Integer> stack = new Stack<>();
+				double[] way = graph.dijkstra(i, iCustomer);
+				int now = iCustomer;
+				while(now > 0){
+					if (now >= nStorage){
+						stack.push(now);
+					}
+					now =(int) way[now-1];
 				}
-				now =(int) way[now-1];
+				cur_dijk = way[nStorage+nCustomers];
+			
+
+			
+				
+				
+
+				if (cur_dijk > min_dijk)
+					continue;
+
+				// graph distance is for now shortest
+				min_path = path;
+				min_dijk = cur_dijk;
+				near_i = i;
 			}
-			cur_dijk = way[nStorage+nCustomers];
-			// can calculate dijkstra
-			//cur_dijk = graph.dijkstra(i, j);
+			Storage storage = (Storage) graph.getNode(near_i);
+			Transport transport = storage.getStoredTransport(min_dijk * 2);
 
-			if (cur_dijk > min_dijk)
-				continue;
+			int ti = 0;
+			while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
+				transport = new Transport(getRandomTransportType());
+				ti++;
+			}
 
-			// graph distance is for now shortest
-			min_dijk = cur_dijk;
-			near_i = i;
-			// System.out.println(String.format("[%d -> %d] : %.2f (%.2f)",
-			// j, near_i, min_dijk, min_dist));
-		}
-		Storage storage = (Storage) graph.getNode(near_i);
-		Transport transport = storage.get_stored_transport(min_dijk * 2); // to and from
-		if (transport == null) {
-			int i = 0;
-			do {
-				transport = generate_new_transport();
-				i++;
-			} while (i < 100 && transport.type.distance < min_dijk * 2);
-			if (i >= 100) {
+			if (ti >= 100) {
 				System.err.println("[ERR] No suitable transport for the task");
 				return false;
 			}
+
+			task.process(task.timeStart, transport, storage, customer, min_dijk);
+			tasks.offer(task);
+			return true;
 		}
 
-		if (storage.send_transport(task.timeStart, transport, task.cargo)) {
-			onTheWay.offer(transport);
-		}
-
-		return true;
+		return false;
 	}
 
-	static TransportType get_random_transport_type() {
+	/**
+	 * Náhodně vybere druh transportačního vozidla
+	 *
+	 * @return druh vozidla
+	 */
+	static TransportType getRandomTransportType() {
 		Random r = new Random();
 		double rn = r.nextDouble(), d = 0;
 		for (TransportType tt : transportTypes) {
@@ -117,22 +174,14 @@ class Main {
 		return null;
 	}
 
-	static Transport generate_new_transport() {
-		return new Transport(get_random_transport_type());
-	}
-
-	static void print_all() {
-		System.out.println(graph);
-		System.out.println(Arrays.toString(transportTypes));
-		System.out.println(tasks);
-	}
-
-	static void create(String filepath) {
+	/**
+	 * Vytvoří všechny instance potřebné ke zpracování úlohy programu
+	 *
+	 * @param filepath cesta ke vstupnímu souboru
+	 */
+	static void createAll(String filepath) {
 		parser = new Parser();
 		parser.parse_file(filepath);
-
-		onTheWay = new PriorityQueue<Transport>(
-				(a, b) -> (int) (a.time_to_destination() - b.time_to_destination()));
 
 		{
 			nStorage = (int) parser.nextNumber();
@@ -167,8 +216,6 @@ class Main {
 			}
 
 			graph = new Graph(nodes, routes);
-			// graph.floydWarshall();
-			// graph.floydwarshall_cached();
 		}
 
 		nTypes = (int) parser.nextNumber();
@@ -186,11 +233,11 @@ class Main {
 		}
 
 		nTasks = (int) parser.nextNumber();
-		tasks = new PriorityQueue<Task>(nTasks, (a, b) -> {
-			return a.timeStart - b.timeStart;
-		});
-		for (int i = 0; i < nTasks; i++) {
-			tasks.add(new Task(i + 1,
+		tasks = new PriorityQueue<Task>(nTasks);
+		// TODO: replace
+		// for (int i = 0; i < nTasks; i++) {
+		for (int i = 0; i < 1; i++) {
+			tasks.offer(new Task(i + 1,
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
