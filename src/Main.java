@@ -35,6 +35,8 @@ class Main {
 	/** Fronta požadavků */
 	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
 
+	private static int timePrevious = 0;
+
 	/**
 	 * Výchozí bod programu
 	 * 
@@ -49,7 +51,8 @@ class Main {
 		createAll(args[0]);
 
 		while (!tasks.isEmpty()) {
-			processTask(tasks.poll());
+			if (!processTask(tasks.poll()))
+				return;
 		}
 	}
 
@@ -64,106 +67,99 @@ class Main {
 		if (task == null)
 			return false;
 
-		if (task.state() == Task.State.NOT_STARTED) {
-			task.start(task.timeStart);
-			tasks.offer(task);
-			return true;
+		if (timePrevious != task.time()) {
+			timePrevious = task.time();
+			System.out.println();
 		}
 
-		// j, near_i, min_dijk, min_dist));
-		if (task.state() == Task.State.IN_PROGRESS) {
-			task.recieved(task.time());
-			tasks.offer(task);
-			return true;
+		switch (task.state()) {
+			case NOT_STARTED:
+				task.start(task.timeStart);
+				tasks.offer(task);
+				return true;
+			case WAITING:
+				break;
+			case PASSING:
+				task.passing(task.time(), graph);
+				tasks.offer(task);
+				return true;
+			case IN_PROGRESS:
+				task.recieved(task.time());
+				tasks.offer(task);
+				return true;
+			case RETURNING:
+				((Storage) graph.getNode(task.iStorage())).storeTransport(task.returned(task.time()));
+				return true;
+			default:
+				return false;
 		}
 
-		if (task.state() == Task.State.RETURNING) {
-			((Storage) graph.getNode(task.iStorage())).storeTransport(task.returned(task.time()));
-			return true;
-		}
+		int iCustomer = task.iCustomer + nStorage;
+		Customer customer = (Customer) graph.getNode(iCustomer);
 
-		if (task.state() == Task.State.WAITING) {
-			
+		// dijkstra
+		double min_dist = graph.INF, cur_dist;
+		double min_dijk = graph.INF, cur_dijk;
+		int iStorage = 0;
+		Stack<Integer> stack = new Stack<>();
+		for (int i = 1; i <= nStorage; i++) {
+			if (((Storage) graph.getNode(i)).max_stock < task.cargo)
+				continue;
 
-		
-		int j = task.iCustomer + nStorage;
-		
+			cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
+			if (cur_dist > min_dist)
+				continue;
 
+			// air distance is for now shortest
+			min_dist = cur_dist;
 
-			
-
-			
-			
-			int iCustomer = task.iCustomer + nStorage;
-			Customer customer = (Customer) graph.getNode(iCustomer);
-			double[] path = null, min_path = null;
-
-			// dijkstra
-			double min_dist = graph.INF, cur_dist;
-			double min_dijk = graph.INF, cur_dijk;
-			int near_i = 0;
-			for (int i = 1; i <= nStorage; i++) {
-				if (((Storage) graph.getNode(i)).max_stock < task.cargo)
-					continue;
-
-				cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
-				if (cur_dist > min_dist)
-					continue;
-
-				// air distance is for now shortest
-				min_dist = cur_dist;
-
-				// can calculate dijkstra
-				Stack<Integer> stack = new Stack<>();
-				double[] way = graph.dijkstra(i, iCustomer);
-				int now = iCustomer;
-				while(now > 0){
-					if (now >= nStorage){
-						stack.push(now);
-					}
-					now =(int) way[now-1];
+			// can calculate dijkstra
+			stack = new Stack<>();
+			double[] way = graph.dijkstra(i, iCustomer);
+			int now = iCustomer;
+			while (now > 0) {
+				if (now > nStorage) {
+					stack.push(now);
 				}
-				cur_dijk = way[nStorage+nCustomers];
-			
-
-			
-				
-				
-
-				if (cur_dijk > min_dijk)
-					continue;
-
-				// graph distance is for now shortest
-				min_path = path;
-				min_dijk = cur_dijk;
-				near_i = i;
+				now = (int) way[now - 1];
 			}
+			cur_dijk = way[nStorage + nCustomers];
 
-			if (near_i == 0) {
-				System.err.println("[ERR] No suitable storage");
-				return false;
-			}
+			if (cur_dijk > min_dijk)
+				continue;
 
-			Storage storage = (Storage) graph.getNode(near_i);
-			Transport transport = storage.getStoredTransport(min_dijk * 2);
-
-			int ti = 0;
-			while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
-				transport = new Transport(getRandomTransportType());
-				ti++;
-			}
-
-			if (ti >= 100) {
-				System.err.println("[ERR] No suitable transport for the task");
-				return false;
-			}
-
-			task.process(task.timeStart, transport, storage, customer, min_dijk);
-			tasks.offer(task);
-			return true;
+			// graph distance is for now shortest
+			min_dijk = cur_dijk;
+			// update nearest storage
+			iStorage = i;
 		}
 
-		return false;
+		if (iStorage == 0) {
+			System.err.println(String.format(
+					"Cas: %d, Zakaznik %d umrzl zimou, protoze jezdit s koleckem je hloupost, konec",
+					task.time(), task.iCustomer));
+			return false;
+		}
+
+		Storage storage = (Storage) graph.getNode(iStorage);
+		Transport transport = storage.getStoredTransport(min_dijk * 2);
+
+		int ti = 0;
+		while (transport == null || (transport.type.distance < min_dijk * 2 && ti < 100)) {
+			transport = new Transport(getRandomTransportType(task.time(), task.iCustomer));
+			ti++;
+		}
+
+		if (ti >= 100) {
+			System.err.println(String.format(
+					"Cas: %d, Zakaznik %d umrzl zimou, protoze jezdit s koleckem je hloupost, konec",
+					task.time(), task.iCustomer));
+			return false;
+		}
+
+		task.process(task.timeStart, transport, storage, customer, min_dijk, stack, graph);
+		tasks.offer(task);
+		return true;
 	}
 
 	/**
@@ -171,7 +167,7 @@ class Main {
 	 *
 	 * @return druh vozidla
 	 */
-	static TransportType getRandomTransportType() {
+	static TransportType getRandomTransportType(int time, int iCustomer) {
 		Random r = new Random();
 		double rn = r.nextDouble(), d = 0;
 		for (TransportType tt : transportTypes) {
@@ -179,7 +175,6 @@ class Main {
 			if (rn <= d)
 				return tt;
 		}
-		System.err.println("[ERR] Could not generate a transport type");
 		return null;
 	}
 
@@ -243,9 +238,7 @@ class Main {
 
 		nTasks = (int) parser.nextNumber();
 		tasks = new PriorityQueue<Task>(nTasks);
-		// TODO: replace
-		// for (int i = 0; i < nTasks; i++) {
-		for (int i = 0; i < 1; i++) {
+		for (int i = 0; i < nTasks; i++) {
 			tasks.offer(new Task(i + 1,
 					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),

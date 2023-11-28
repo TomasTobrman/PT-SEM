@@ -1,3 +1,5 @@
+import java.util.Stack;
+
 /**
  * Tříra {@link Task} představuje požadavek od zákazníka {@link Customer} o
  * náklad
@@ -12,6 +14,8 @@ public class Task implements Comparable<Task> {
 		NOT_STARTED,
 		/** Požadavek čeká na vyslání */
 		WAITING,
+		/** Požadavek projíždí kolem jiného zákazníka */
+		PASSING,
 		/** Požadavek je zpracováván */
 		IN_PROGRESS,
 		/** Požadavek vrací vozidlo na sklad */
@@ -42,6 +46,8 @@ public class Task implements Comparable<Task> {
 	private Transport _transport;
 	/** Vzdálenost skladu a zákazníka */
 	private double _distance;
+	/** Indexy zákazníků po cestě do cíle */
+	private Stack _path;
 
 	/**
 	 * Vytvoří instanci požadavku
@@ -82,14 +88,57 @@ public class Task implements Comparable<Task> {
 	 * @param storage   sklad vykonávající požadavek
 	 * @param customer  zákazník podávající požadavek
 	 * @param distance  vzdálenost skladu od zákazníka
+	 * @param path      cesta k zákazníkovi
+	 * @param graph     graf mapy pro výpočet vzdálenosti
 	 */
-	public void process(int time, Transport transport, Storage storage, Customer customer, double distance) {
+	public void process(int time, Transport transport, Storage storage, Customer customer, double distance,
+			Stack<Integer> path, Graph graph) {
 		int time_offset = storage.loadTransport(time, transport, cargo);
 		_iStorage = storage.i;
 		_process_time = time + time_offset + (int) Math.ceil(distance / transport.type.speed);
 		_distance = distance;
 		_transport = transport;
 		_state = State.IN_PROGRESS;
+		_path = path;
+
+		if (_path.empty())
+			return;
+
+		double[] peekPath = graph.dijkstra(_iStorage, (Integer) _path.peek());
+		_process_time = time + time_offset
+				+ (int) Math.ceil(peekPath[peekPath.length - 1] / transport.type.speed);
+		_state = State.PASSING;
+	}
+
+	/**
+	 * Projíždí kolem cizího zákazníka
+	 *
+	 * @param time  čas projetí kolem zákazníka
+	 * @param graph graf mapy pro výpočet vzdálenosti
+	 */
+	public void passing(int time, Graph graph) {
+		if (_path.empty())
+			return;
+
+		// if there is only one more peeking customer, change state to IN_PROGRESS
+		if (_path.size() == 1) {
+			double[] peekPath = graph.dijkstra((Integer) _path.pop(), iCustomer);
+			_process_time = time + (int) Math.ceil(peekPath[peekPath.length - 1] / _transport.type.speed);
+			_state = State.IN_PROGRESS;
+			return;
+		}
+
+		// get peeking customer index
+		Integer peekCustomer = (Integer) _path.pop();
+
+		System.out.println(String.format(
+				"Cas: %d, Kolecko: %d, Zakaznik: %d, Kuk na %s kolecko",
+				time, _transport.id, peekCustomer - Main.nStorage, _transport.type.label));
+
+		// calculate new distance and process time
+		double[] peekPath = graph.dijkstra(peekCustomer, (Integer) _path.peek());
+		_process_time = time + (int) Math.ceil(peekPath[peekPath.length - 1] / _transport.type.speed);
+		_state = State.PASSING;
 	}
 
 	/**
