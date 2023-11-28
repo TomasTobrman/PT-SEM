@@ -1,6 +1,7 @@
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
+import java.util.Stack;
 
 /**
  * Program dostává v souboru zadané informace o skladech a zákaznících, cesty
@@ -69,6 +70,7 @@ class Main {
 			return true;
 		}
 
+		// j, near_i, min_dijk, min_dist));
 		if (task.state() == Task.State.IN_PROGRESS) {
 			task.recieved(task.time());
 			tasks.offer(task);
@@ -81,6 +83,17 @@ class Main {
 		}
 
 		if (task.state() == Task.State.WAITING) {
+			
+
+		
+		int j = task.iCustomer + nStorage;
+		
+
+
+			
+
+			
+			
 			int iCustomer = task.iCustomer + nStorage;
 			Customer customer = (Customer) graph.getNode(iCustomer);
 			double[] path = null, min_path = null;
@@ -101,8 +114,21 @@ class Main {
 				min_dist = cur_dist;
 
 				// can calculate dijkstra
-				path = graph.dijkstra(i, iCustomer);
-				cur_dijk = path[nStorage + nCustomers];
+				Stack<Integer> stack = new Stack<>();
+				double[] way = graph.dijkstra(i, iCustomer);
+				int now = iCustomer;
+				while(now > 0){
+					if (now >= nStorage){
+						stack.push(now);
+					}
+					now =(int) way[now-1];
+				}
+				cur_dijk = way[nStorage+nCustomers];
+			
+
+			
+				
+				
 
 				if (cur_dijk > min_dijk)
 					continue;
