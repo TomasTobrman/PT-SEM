@@ -94,12 +94,25 @@ public class Task implements Comparable<Task> {
 	public void process(int time, Transport transport, Storage storage, Customer customer, double distance,
 			Stack<Integer> path, Graph graph) {
 		int time_offset = storage.loadTransport(time, transport, cargo);
+
+		if (time_offset < 0) {
+			storage.unloadTransport(transport, cargo);
+			_state = State.WAITING;
+			_process_time = time + (-time_offset);
+			return;
+		}
+
 		_iStorage = storage.i;
 		_process_time = time + time_offset + (int) Math.ceil(distance / transport.type.speed);
 		_distance = distance;
 		_transport = transport;
 		_state = State.IN_PROGRESS;
 		_path = path;
+
+		_transport.send(time, _distance, storage.loadUnloadTime);
+		System.out.println(String.format(
+				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
+				time, transport.id, storage.i, cargo, time + time_offset));
 
 		if (_path.empty())
 			return;
@@ -152,7 +165,7 @@ public class Task implements Comparable<Task> {
 				time,
 				_transport.id,
 				iCustomer,
-				_transport.cargo(),
+				cargo,
 				_process_time,
 				timeEnd - _process_time));
 		_transport.send(time, _distance);

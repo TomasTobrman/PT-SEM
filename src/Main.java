@@ -33,8 +33,9 @@ class Main {
 	/** Druhy transportačních vozidel */
 	public static TransportType[] transportTypes;
 	/** Fronta požadavků */
-	public static Queue<Task> tasks; // TODO: maybe separate into "unprocessed" and "in progress"
+	public static Queue<Task> tasks;
 
+	/** Použito pro odřádkování výpisu pro lepší čitelnost */
 	private static int timePrevious = 0;
 
 	/**
@@ -50,10 +51,8 @@ class Main {
 
 		createAll(args[0]);
 
-		while (!tasks.isEmpty()) {
-			if (!processTask(tasks.poll()))
-				return;
-		}
+		while (!tasks.isEmpty() && processTask(tasks.poll()))
+			;
 	}
 
 	/**
@@ -103,7 +102,7 @@ class Main {
 		int iStorage = 0;
 		Stack<Integer> stack = new Stack<>();
 		for (int i = 1; i <= nStorage; i++) {
-			if (((Storage) graph.getNode(i)).max_stock < task.cargo)
+			if (((Storage) graph.getNode(i)).maxStock < task.cargo)
 				continue;
 
 			cur_dist = graph.getNode(i).dist_sq(graph.getNode(iCustomer));
@@ -157,7 +156,7 @@ class Main {
 			return false;
 		}
 
-		task.process(task.timeStart, transport, storage, customer, min_dijk, stack, graph);
+		task.process(task.time(), transport, storage, customer, min_dijk, stack, graph);
 		tasks.offer(task);
 		return true;
 	}

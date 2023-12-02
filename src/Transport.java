@@ -12,6 +12,9 @@ public class Transport {
 	/** Celkový počet vytvořených vozidel */
 	private static int count = 0;
 
+	/** Čas nutný pro naložení a vyložení jednotky nákladu */
+	public int loadUnloadTime = 0;
+
 	/** Počet jednotek naloženého nákladu */
 	private int _cargo = 0;
 	/** Vzdálenost, kterou musí vozidlo překonat */
@@ -27,8 +30,6 @@ public class Transport {
 	private int _to = 0;
 	/** Čas vyslání vozidla */
 	private int _time_sent = 0;
-	/** Čas nutný pro naložení a vyložení jednotky nákladu */
-	private int _loadUnloadTime = 0;
 
 	/**
 	 * Vytvoří transportační vozidlo
@@ -53,24 +54,28 @@ public class Transport {
 	 * Naloží náklad na vozidlo
 	 * 
 	 * @param cargo počet jednotek nákladu k naložení
-	 * @return čas potřebný pro naložení nákladu
+	 * @return čas potřebný pro naložení nákladu,
+	 *         -1 jako chybný stav
 	 */
 	public int load(int cargo) {
-		if (cargo < 0)
-			return 0;
+		if (cargo < 0 || cargo > type.cargoMax)
+			return -1;
 		_cargo += cargo;
-		return cargo * _loadUnloadTime;
+		return cargo * loadUnloadTime;
 	}
 
 	/**
 	 * Vyloží náklad z vozidla
 	 * 
 	 * @param cargo počet jednotek nákladu k vyložení
-	 * @return čas potřebný pro vyložení nákladu
+	 * @return čas potřebný pro vyložení nákladu,
+	 *         -1 jako chybný stav
 	 */
 	public int unload(int cargo) {
+		if (cargo > _cargo)
+			return -1;
 		_cargo -= cargo;
-		return cargo * _loadUnloadTime;
+		return cargo * loadUnloadTime;
 	}
 
 	/**
@@ -80,7 +85,7 @@ public class Transport {
 	 * @param distance vzdálenost destinace
 	 */
 	public void send(int time, double distance) {
-		send(time, distance, _loadUnloadTime);
+		send(time, distance, loadUnloadTime);
 	}
 
 	/**
@@ -94,7 +99,7 @@ public class Transport {
 		_time_sent = time;
 		_dist_to_travel = distance;
 		_dist_traveled = 0;
-		_loadUnloadTime = loadUnloadTime;
+		this.loadUnloadTime = loadUnloadTime;
 	}
 
 	/**
