@@ -24,10 +24,6 @@ public class Transport {
 	/** Vzdálenost, kterou vozidlo ujelo na vykonávané cestě */
 	private double _dist_traveled = 0;
 
-	/** Index uzlu, ze kterého vozidlo jede */
-	private int _from = 0;
-	/** Index uzlu, do kterého vozidlo jede */
-	private int _to = 0;
 	/** Čas vyslání vozidla */
 	private int _time_sent = 0;
 
@@ -107,8 +103,8 @@ public class Transport {
 	 * 
 	 * @return čas příjezdu
 	 */
-	public int time_of_arival() {
-		return _time_sent + time_to_destination();
+	public int timeOfArival() {
+		return _time_sent + timeToDestination();
 	}
 
 	/**
@@ -116,8 +112,8 @@ public class Transport {
 	 * 
 	 * @return doba k příjezdu
 	 */
-	public int time_to_destination() {
-		return (int) Math.ceil(distance_to_destination() / type.speed);
+	public int timeToDestination() {
+		return (int) Math.ceil(distanceToDestination() / type.speed);
 	}
 
 	/**
@@ -125,7 +121,7 @@ public class Transport {
 	 * 
 	 * @return vzdálenost
 	 */
-	public double distance_to_destination() {
+	public double distanceToDestination() {
 		return _dist_to_travel - _dist_traveled;
 	}
 
@@ -151,15 +147,18 @@ public class Transport {
 	 * 
 	 * @return vzdálenost
 	 */
-	public double distance_can_go() {
+	public double distanceCanGo() {
 		return type.distance - _dist_traveled_all;
 	}
 
 	/**
 	 * Opraví vozidlo
+	 *
+	 * @return čas potřebný pro opravu
 	 */
-	public void repair() {
+	public int repair() {
 		_dist_traveled_all = 0;
+		return type.timeRepair;
 	}
 
 	@Override

@@ -26,7 +26,7 @@ public class Customer extends Node {
 	public boolean receive_transport(Transport transport) {
 		System.out.println(String.format(
 				"Cas: %d, Kolecko: %d, Zakaznik: %d, Vylozeno pytlu: %d, Vylozeno v: <t+k*t_n>, Casova rezerva: <t_r>",
-				transport.time_of_arival(), transport.id, i, transport.cargo()));
+				transport.timeOfArival(), transport.id, i, transport.cargo()));
 		return true;
 	}
 }

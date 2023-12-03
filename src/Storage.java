@@ -46,7 +46,7 @@ public class Storage extends Node {
 		this.loadUnloadTime = loadUnloadTime;
 
 		_storedTransport = new PriorityQueue<Transport>(
-				(a, b) -> (int) ((int) (b.distance_can_go() - a.distance_can_go())));
+				(a, b) -> (int) ((int) (b.type.distance - a.type.distance)));
 	}
 
 	/**
@@ -87,7 +87,7 @@ public class Storage extends Node {
 	public Transport getStoredTransport(double distance) {
 		if (_storedTransport.isEmpty())
 			return null;
-		return _storedTransport.peek().distance_can_go() >= distance ? _storedTransport.poll() : null;
+		return _storedTransport.peek().distanceCanGo() >= distance ? _storedTransport.poll() : null;
 	}
 
 	/**

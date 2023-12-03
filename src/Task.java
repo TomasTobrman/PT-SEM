@@ -109,10 +109,21 @@ public class Task implements Comparable<Task> {
 		_state = State.IN_PROGRESS;
 		_path = path;
 
+		if (_transport.distanceCanGo() < _distance) {
+			_state = State.WAITING;
+			_process_time = time + _transport.repair();
+			System.out.println(String.format(
+					"Cas: %d, Kolecko: %d, Zakaznik: %d, %s kolecko vyzaduje udrzbu, Pokracovani mozne v: %d",
+					time, _transport.id, iCustomer, _transport.type.label, _process_time));
+			return;
+		}
+
 		_transport.send(time, _distance, storage.loadUnloadTime);
 		System.out.println(String.format(
 				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
 				time, transport.id, storage.i, cargo, time + time_offset));
+
+		_transport.move(_distance);
 
 		if (_path.empty())
 			return;
@@ -169,8 +180,9 @@ public class Task implements Comparable<Task> {
 				_process_time,
 				timeEnd - _process_time));
 		_transport.send(time, _distance);
-		_process_time = _transport.time_of_arival();
+		_process_time = _transport.timeOfArival();
 		_state = State.RETURNING;
+		_transport.move(_distance);
 	}
 
 	/**

@@ -17,7 +17,7 @@ public class TransportType {
 	/** Maximální dosažitelná vzdálenost (d_max) */
 	public final double distMax;
 	/** Čas nutný pro opravy (t_d) */
-	public final double timeRepair;
+	public final int timeRepair;
 	/** Maximální kapacita (k_d) */
 	public final int cargoMax;
 	/** Procentuální zastoupení danného typu (p_d) */
@@ -49,7 +49,7 @@ public class TransportType {
 			final double speedMax,
 			final double distMin,
 			final double distMax,
-			final double timeRepair,
+			final int timeRepair,
 			final int cargoMax,
 			final double typeAmount) {
 		final Random rd = new Random();
@@ -69,7 +69,7 @@ public class TransportType {
 
 	@Override
 	public String toString() {
-		return String.format("{ %d, \"%s\", %.2f, %.2f, %.2f, %.2f, %.2f, %d, %.2f }",
+		return String.format("{ %d, \"%s\", %.2f, %.2f, %.2f, %.2f, %d, %d, %.2f }",
 				this.id, this.label, this.speedMin, this.speedMax,
 				this.distMin, this.distMax, this.timeRepair,
 				this.cargoMax, this.typeAmount);

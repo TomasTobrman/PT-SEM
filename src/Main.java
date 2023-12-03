@@ -230,7 +230,7 @@ class Main {
 					parser.nextNumber(),
 					parser.nextNumber(),
 					parser.nextNumber(),
-					parser.nextNumber(),
+					(int) parser.nextNumber(),
 					(int) parser.nextNumber(),
 					parser.nextNumber());
 		}
