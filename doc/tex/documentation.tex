@@ -1,0 +1,106 @@
+\documentclass[11pt, oneside]{article}
+\usepackage{geometry}
+\geometry{a4paper}
+\usepackage[parfill]{parskip}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage[utf8]{inputenc}
+\usepackage[czech]{babel}
+
+\title{\textbf{Semestrální práce z KIV/PT \\ (alternativní zadání)}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\vspace{350pt}
+
+\begin{flushleft}
+\textbf{Vypracovali:}
+
+Ondřej Šimek, A22BxxxxP, osimek@students.zcu.cz \\
+Tomáš Tobrman, A22B0199P, ttobrman@students.zcu.cz
+\end{flushleft}
+
+\newpage
+
+\section*{Specifikace problému}
+
+\subsection*{Zadání}
+
+Zásobovací společnost Sto roků v šachtě žil s.~r.~o., se specializuje na přepravu uhlí ze svých skladů do různých domácností a~firem. Její majitel Petr Beznoha je ale velký skrblík, a~tak nejraději využívá jako přepravní prostředky zahradní kolečka, která nejsou nároční na údržbu a~provoz jako například Avie, které používá konkurence. Přepravované uhlí je uskladněno speciálních pytlích, které jsou nakládány na kolečka, aby se zaměstnanci neumazali. Beznoha používá jak kolečka s~železnou korbou, s~pozinkovanou korbou, také kolečka s~korbou plastovou a~různé další alternativy. V~poslední době se však panu Beznohovi moc nedaří a, částečně i~vlivem toho že po cestě mu spousta kovových koleček orezla vlivem dešťů, ho přeprava stojí spoustu peněz navíc.
+
+Rozhodl se tedy, že je čas dát prostor moderním technologiím, a~proto si chce nechat vytvořit program, který mu pomůže rozplánovat přepravu uhlí k~zákazníkům tak, aby nepřišel o~nějaká další kolečka, dodržel závazky a~neztratil klientelu, maximálně využil nosnosti koleček a~zároveň kolečka zbytečně neopotřebovával zbytečně dlouhými cestami. Tyto požadavky můžeme jednoduše označit jako snahu o~minimalizaci ”ceny“ přepravy.
+
+\subsection*{Dodatky}
+
+Vytvořme pro Beznoha simulační program, který mu pomůže naplánovat přepravu, známe-li:
+
+\begin{itemize}
+	\item počet skladů $S$,
+	\item každý sklad bude definován pomocí:
+	\begin{itemize}
+		\item kartézských souřadnic každého skladu $x_s$ a $y_s$,
+		\item počtu pytlů $k_s$, které jsou do skladu vždy po uplynutí doby $t_s$ doplněny. Na začátku simulace předpokládejte, že došlo k~doplnění skladů, tj. ve skladu je $k_s$ pytlů uhlí,
+		\item doby $t_n$, která udává, jak dlouho trvá daný typ pytle na kolečko naložit/vyložit (každý sklad může používat jiný typ pytlů, se kterým může být různě obtížná manipulace),
+	\end{itemize}
+	\item počet zákazníků $Z$,
+	\item kartézské souřadnice každého zákazníka $x_z$ a~$y_z$,
+	\item počet přímých cest v~mapě $C$,
+	\item seznam cest, přičemž každá cesta je definována indexy $i$ a~$j$, označujících místa (zákazník, sklad) v~mapě, mezi kterými existuje přímé propojení a~platí: $i,j\in\{1,\dots,S,S+1,\dots,S+Z\}$, tj. sklady jsou na indexech od $1$ do $S$ a~zákazníci na indexech od $S+1$ do $S+Z$. Pozn. pokud existuje propojení z~místa $i$ do místa $j$, pak existuje i~propojení z~místa $j$ do místa $i$,
+	\item počet druhů koleček $D$,
+	\item informace o~každém druhu kolečka, kterými jsou:
+	\begin{itemize}
+		\item slovní označení druhu kolečka, které bude uvedeno jako jeden řetězec neobsahující bílé znaky,
+		\item minimální $v_{min}$ a~maximální $v_{max}$ rychlost, kterou se může daný druh kolečka pohybovat, přičemž kolečko se pohybuje konstantní rychlostí, která mu bude vygenerována v~daném rozmezí pomocí rovnoměrného rozdělení,
+		\item minimální $d_{min}$ a maximální $d_{max}$ vzdálenost, kterou může daný druh kolečka překonat, dokud nebude potřebovat provést údržbu, přičemž pro každý druh kolečka je tato doba opět konstantní a~je vygenerována v~daném rozmezí pomocí normálního rozdělení se střední hodnotou $\mu=(d_{min}+d_{max})/2$ a~směrodatnou odchylkou $\sigma=(d_{max}-d_{min})/4$,
+		\item doba $t_d$, udávající kolik času dané kolečko potřebuje pro provedení údržby,
+		\item počet pytlů $k_d$ udávající maximální zatížení daného druhu kolečka,
+		\item hodnota $p_d$ udávající procentuální zastoupení daného druhu kolečka ve vozovém parku firmy, přičemž platí: $\sum_{d=1}^Dp_d=100\%$,
+	\end{itemize}
+	\item počet požadavků k obsloužení $P$,
+	\item každý požadavek bude popsán pomocí:
+	\begin{itemize}
+		\item času příchodu požadavku $t_z$ (pozn. požadavek přichází doopravdy až v~čase $t_z$, tzn. nemůže se stát, že by jeho obsluha začala dříve, a~že by v~době příchodu požadavku byl náklad již na cestě),
+		\item indexu zákazníka $z_p\in\{1,\dots,Z\}$ kterému má být požadavek doručen,
+		\item množství pytlů $k_p$, které zákazník požaduje,
+		\item doby $t_p$ udávající, za jak dlouho po příchodu požadavku musí být pytle doručeny (tj. nejpozději v~čase $t_z+t_p$ musí být pytle vyloženy u~zákazníka).
+	\end{itemize}
+\end{itemize}
+
+\newpage
+
+\section*{Analýza problému}
+
+Zadání udává grafový problém, respektive otázku nejkratších cest mezi uzly. Existují různé algoritmy řešící tuto úlohu. Mezi možná nejznámější takové algoritmy patří Dijkstrův algoritmus nejkratší cesty, který jsme využili pro tento problém.
+
+Alternativním algoritmem by mohl být Floyd-Warshall algoritmus, který dokáže předem vypočítat vzdálenosti všech uzlů ke každému dalšímu uzlu. Pro větší data ale není vůbec vhodný kvůli datové komplexnosti $n^2$ kde $n$ je počet uzlů grafu.
+
+Požadavky si uchovávají vnitřní stav vypracování a~čas, kdy se mají vykonat. Prioritní fronta je pak přednáší pro vypracování.
+
+\section*{UML diagram}
+
+\section*{Uživatelská dokumentace}
+
+Program zpracovává předaný datový soubor strukturovaný dle zadání. Po spuštění s~přiřazeným souborem simulace probíhá zcela samostatně.
+
+Je nutné program spustit přes konzolové rozhraní:
+
+\begin{itemize}
+	\item Windows: \\
+		\verb|$ .\run.bat "cesta\k\datovemu\souboru.txt"|
+	\item Linux/MacOS: \\
+		\verb|$ ./run.sh "cesta/k/datovemu/souboru.txt"| \\
+		NEBO \\
+		\verb|$ make run ARGS="cesta/k/datovemu/souboru.txt"|
+\end{itemize}
+
+\section*{Závěr}
+
+\end{document}
