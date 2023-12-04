@@ -89,6 +89,11 @@ class Main {
 			case RETURNING:
 				((Storage) graph.getNode(task.iStorage())).storeTransport(task.returned(task.time()));
 				return true;
+			case FAILED:
+				System.err.println(String.format(
+						"Cas: %d, Zakaznik %d umrzl zimou, protoze jezdit s koleckem je hloupost, konec",
+						task.time(), task.iCustomer));
+				return false;
 			default:
 				return false;
 		}
@@ -134,10 +139,9 @@ class Main {
 		}
 
 		if (iStorage == 0) {
-			System.err.println(String.format(
-					"Cas: %d, Zakaznik %d umrzl zimou, protoze jezdit s koleckem je hloupost, konec",
-					task.time(), task.iCustomer));
-			return false;
+			task.failed();
+			tasks.offer(task);
+			return true;
 		}
 
 		Storage storage = (Storage) graph.getNode(iStorage);
@@ -150,10 +154,9 @@ class Main {
 		}
 
 		if (ti >= 100) {
-			System.err.println(String.format(
-					"Cas: %d, Zakaznik %d umrzl zimou, protoze jezdit s koleckem je hloupost, konec",
-					task.time(), task.iCustomer));
-			return false;
+			task.failed();
+			tasks.offer(task);
+			return true;
 		}
 
 		task.process(task.time(), transport, storage, customer, min_dijk, stack, graph);

@@ -21,7 +21,9 @@ public class Task implements Comparable<Task> {
 		/** Požadavek vrací vozidlo na sklad */
 		RETURNING,
 		/** Požadavek je zpracován */
-		DONE
+		DONE,
+		/** Požadavek byl zakončen neúspěšně */
+		FAILED,
 	};
 
 	/** Počáteční čas ke zpracování požadavku (t_z) */
@@ -118,6 +120,10 @@ public class Task implements Comparable<Task> {
 			return;
 		}
 
+		if (_process_time + ((int) Math.ceil(distance / transport.type.speed)) > timeEnd) {
+			failed();
+		}
+
 		_transport.send(time, _distance, storage.loadUnloadTime);
 		System.out.println(String.format(
 				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
@@ -132,6 +138,12 @@ public class Task implements Comparable<Task> {
 		_process_time = time + time_offset
 				+ (int) Math.ceil(peekPath[peekPath.length - 1] / transport.type.speed);
 		_state = State.PASSING;
+		return;
+	}
+
+	public void failed() {
+		_state = State.FAILED;
+		_process_time = timeEnd;
 	}
 
 	/**
