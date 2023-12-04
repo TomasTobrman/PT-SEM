@@ -11,11 +11,13 @@ public class Storage extends Node {
 	public final int restockTime;
 	/** Čas potřebný k naložení a vyložení transportačního vozidla (t_n) */
 	public final int loadUnloadTime;
-
 	/** Kapacita skladu (k_s) */
-	private int _max_stock;
+	public final int maxStock;
+
 	/** Zásoby skladu */
 	private int _stock;
+	/** Časovač naplnění skladu */
+	private int _timeExtracted = -1;
 
 	/** Skladovaná transportační vozidla */
 	private Queue<Transport> _storedTransport;
@@ -38,13 +40,13 @@ public class Storage extends Node {
 			final int loadUnloadTime) {
 		super(id, posx, posy);
 
-		_max_stock = stock;
+		maxStock = stock;
 		_stock = stock;
 		this.restockTime = restockTime;
 		this.loadUnloadTime = loadUnloadTime;
 
 		_storedTransport = new PriorityQueue<Transport>(
-				(a, b) -> (int) ((int) (b.distance_can_go() - a.distance_can_go())));
+				(a, b) -> (int) ((int) (b.type.distance - a.type.distance)));
 	}
 
 	/**
@@ -56,11 +58,20 @@ public class Storage extends Node {
 	 * @return čas potřebný k naložení nákladu
 	 */
 	public int loadTransport(int time, Transport transport, int cargo) {
-		int time_offset = super.loadTransport(transport, cargo);
+		if (_timeExtracted == -1) {
+			_timeExtracted = time;
+		} else {
+			if (time >= _timeExtracted + restockTime) {
+				_stock = maxStock;
+				_timeExtracted = -1;
+			} else if (_stock < cargo) {
+				return -(_timeExtracted - time + restockTime);
+			}
+		}
 
-		System.out.println(String.format(
-				"Cas: %d, Kolecko: %d, Sklad: %d, Nalozeno pytlu: %d, Odjezd v: %d",
-				time, transport.id, i, cargo, time + time_offset));
+		transport.loadUnloadTime = loadUnloadTime;
+		int time_offset = super.loadTransport(transport, cargo);
+		_stock -= cargo;
 
 		return time_offset;
 	}
@@ -76,7 +87,7 @@ public class Storage extends Node {
 	public Transport getStoredTransport(double distance) {
 		if (_storedTransport.isEmpty())
 			return null;
-		return _storedTransport.peek().distance_can_go() >= distance ? _storedTransport.poll() : null;
+		return _storedTransport.peek().distanceCanGo() >= distance ? _storedTransport.poll() : null;
 	}
 
 	/**

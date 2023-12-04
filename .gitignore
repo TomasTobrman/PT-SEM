@@ -3,6 +3,7 @@
 *.jar
 *.exe
 *.log
+*.zip
 
 # IntelliJ
 .idea/
